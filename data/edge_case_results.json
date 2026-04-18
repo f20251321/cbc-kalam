@@ -1,0 +1,342 @@
+[
+  {
+    "id": 1,
+    "label": "Remarried widow",
+    "schemes_full": [
+      "pmjjby",
+      "pmsby"
+    ],
+    "schemes_partial": [
+      "atal_pension",
+      "mgnrega",
+      "pm_mudra",
+      "pm_ujjwala",
+      "pmay_gramin",
+      "pmjay",
+      "pmmvy",
+      "stand_up_india",
+      "startup_india"
+    ],
+    "schemes_failed": [
+      "nsap_ignoaps",
+      "pm_jan_dhan",
+      "pm_kisan",
+      "pm_poshan",
+      "pm_svanidhi",
+      "pm_sym",
+      "pm_vishwakarma",
+      "pmay_plus",
+      "pmay_urban",
+      "pmfby",
+      "smile",
+      "sukanya_samriddhi"
+    ],
+    "matched_expected": true
+  },
+  {
+    "id": 2,
+    "label": "Tenant farmer (no land)",
+    "schemes_full": [
+      "pmjjby",
+      "pmsby"
+    ],
+    "schemes_partial": [
+      "atal_pension",
+      "mgnrega",
+      "pm_mudra",
+      "pm_sym",
+      "pm_ujjwala",
+      "pmay_gramin",
+      "pmfby",
+      "pmjay",
+      "pmmvy",
+      "startup_india"
+    ],
+    "schemes_failed": [
+      "nsap_ignoaps",
+      "pm_jan_dhan",
+      "pm_kisan",
+      "pm_poshan",
+      "pm_svanidhi",
+      "pm_vishwakarma",
+      "pmay_plus",
+      "pmay_urban",
+      "smile",
+      "stand_up_india",
+      "sukanya_samriddhi"
+    ],
+    "matched_expected": true
+  },
+  {
+    "id": 3,
+    "label": "No bank account \u2014 ST woman daily wage Jharkhand",
+    "schemes_full": [
+      "pm_jan_dhan",
+      "pm_ujjwala"
+    ],
+    "schemes_partial": [
+      "atal_pension",
+      "mgnrega",
+      "pm_mudra",
+      "pm_sym",
+      "pmay_gramin",
+      "pmjay",
+      "pmjjby",
+      "pmmvy",
+      "pmsby",
+      "stand_up_india",
+      "startup_india"
+    ],
+    "schemes_failed": [
+      "nsap_ignoaps",
+      "pm_kisan",
+      "pm_poshan",
+      "pm_svanidhi",
+      "pm_vishwakarma",
+      "pmay_plus",
+      "pmay_urban",
+      "pmfby",
+      "smile",
+      "sukanya_samriddhi"
+    ],
+    "matched_expected": true
+  },
+  {
+    "id": 4,
+    "label": "Urban migrant worker \u2014 Bihar native in Maharashtra",
+    "schemes_full": [
+      "pmjjby",
+      "pmsby"
+    ],
+    "schemes_partial": [
+      "atal_pension",
+      "mgnrega",
+      "pm_mudra",
+      "pm_sym",
+      "pmay_urban",
+      "pmmvy",
+      "startup_india"
+    ],
+    "schemes_failed": [
+      "nsap_ignoaps",
+      "pm_jan_dhan",
+      "pm_kisan",
+      "pm_poshan",
+      "pm_svanidhi",
+      "pm_ujjwala",
+      "pm_vishwakarma",
+      "pmay_gramin",
+      "pmay_plus",
+      "pmfby",
+      "pmjay",
+      "smile",
+      "stand_up_india",
+      "sukanya_samriddhi"
+    ],
+    "matched_expected": true
+  },
+  {
+    "id": 5,
+    "label": "Senior retired farmer \u2014 72, Rajasthan, 0.5ha",
+    "schemes_full": [
+      "pmjay"
+    ],
+    "schemes_partial": [
+      "atal_pension",
+      "mgnrega",
+      "nsap_ignoaps",
+      "pm_kisan",
+      "pm_ujjwala",
+      "pmay_gramin",
+      "pmfby",
+      "pmjjby",
+      "pmmvy",
+      "pmsby",
+      "startup_india"
+    ],
+    "schemes_failed": [
+      "pm_jan_dhan",
+      "pm_mudra",
+      "pm_poshan",
+      "pm_svanidhi",
+      "pm_sym",
+      "pm_vishwakarma",
+      "pmay_plus",
+      "pmay_urban",
+      "smile",
+      "stand_up_india",
+      "sukanya_samriddhi"
+    ],
+    "matched_expected": true
+  },
+  {
+    "id": 6,
+    "label": "Transgender person \u2014 25, TN, urban self-employed",
+    "schemes_full": [
+      "pmjjby",
+      "pmsby",
+      "smile"
+    ],
+    "schemes_partial": [
+      "atal_pension",
+      "pm_mudra",
+      "pm_sym",
+      "pm_ujjwala",
+      "pm_vishwakarma",
+      "pmay_urban",
+      "pmjay",
+      "pmmvy",
+      "startup_india"
+    ],
+    "schemes_failed": [
+      "mgnrega",
+      "nsap_ignoaps",
+      "pm_jan_dhan",
+      "pm_kisan",
+      "pm_poshan",
+      "pm_svanidhi",
+      "pmay_gramin",
+      "pmay_plus",
+      "pmfby",
+      "stand_up_india",
+      "sukanya_samriddhi"
+    ],
+    "matched_expected": true
+  },
+  {
+    "id": 7,
+    "label": "Joint family land dispute \u2014 Haryana, 4ha joint",
+    "schemes_full": [
+      "pmjjby",
+      "pmsby"
+    ],
+    "schemes_partial": [
+      "atal_pension",
+      "mgnrega",
+      "pm_kisan",
+      "pm_mudra",
+      "pmfby",
+      "pmmvy",
+      "startup_india"
+    ],
+    "schemes_failed": [
+      "nsap_ignoaps",
+      "pm_jan_dhan",
+      "pm_poshan",
+      "pm_svanidhi",
+      "pm_sym",
+      "pm_ujjwala",
+      "pm_vishwakarma",
+      "pmay_gramin",
+      "pmay_plus",
+      "pmay_urban",
+      "pmjay",
+      "smile",
+      "stand_up_india",
+      "sukanya_samriddhi"
+    ],
+    "matched_expected": true
+  },
+  {
+    "id": 8,
+    "label": "Single mother informal sector \u2014 separated, SC, MP",
+    "schemes_full": [
+      "pm_ujjwala",
+      "pmjjby",
+      "pmsby"
+    ],
+    "schemes_partial": [
+      "atal_pension",
+      "pm_mudra",
+      "pm_sym",
+      "pmay_urban",
+      "pmjay",
+      "pmmvy",
+      "stand_up_india",
+      "startup_india"
+    ],
+    "schemes_failed": [
+      "mgnrega",
+      "nsap_ignoaps",
+      "pm_jan_dhan",
+      "pm_kisan",
+      "pm_poshan",
+      "pm_svanidhi",
+      "pm_vishwakarma",
+      "pmay_gramin",
+      "pmay_plus",
+      "pmfby",
+      "smile",
+      "sukanya_samriddhi"
+    ],
+    "matched_expected": true
+  },
+  {
+    "id": 9,
+    "label": "NRI recently returned \u2014 Kerala, zero current income",
+    "schemes_full": [
+      "pmsby"
+    ],
+    "schemes_partial": [
+      "atal_pension",
+      "mgnrega",
+      "pm_kisan",
+      "pm_mudra",
+      "pm_sym",
+      "pmfby",
+      "pmjjby",
+      "pmmvy",
+      "startup_india"
+    ],
+    "schemes_failed": [
+      "nsap_ignoaps",
+      "pm_jan_dhan",
+      "pm_poshan",
+      "pm_svanidhi",
+      "pm_ujjwala",
+      "pm_vishwakarma",
+      "pmay_gramin",
+      "pmay_plus",
+      "pmay_urban",
+      "pmjay",
+      "smile",
+      "stand_up_india",
+      "sukanya_samriddhi"
+    ],
+    "matched_expected": true
+  },
+  {
+    "id": 10,
+    "label": "Disabled minor \u2014 12, ST, Odisha, 60% disability",
+    "schemes_full": [
+      "pm_jan_dhan",
+      "pm_poshan"
+    ],
+    "schemes_partial": [
+      "pm_ujjwala",
+      "pmay_gramin",
+      "pmjay",
+      "pmmvy",
+      "startup_india"
+    ],
+    "schemes_failed": [
+      "atal_pension",
+      "mgnrega",
+      "nsap_ignoaps",
+      "pm_kisan",
+      "pm_mudra",
+      "pm_svanidhi",
+      "pm_sym",
+      "pm_vishwakarma",
+      "pmay_plus",
+      "pmay_urban",
+      "pmfby",
+      "pmjjby",
+      "pmsby",
+      "smile",
+      "stand_up_india",
+      "sukanya_samriddhi"
+    ],
+    "matched_expected": true
+  }
+]

@@ -1,0 +1,761 @@
+{
+  "meta": {
+    "version": "1.0",
+    "last_updated": "2026-04-09",
+    "source_schemes": "schemes.json v1.0 (25 schemes)",
+    "notes": "Every entry sourced from cross-analysis of eligibility rules in schemes.json. Confidence ratings mirror scheme data. This file is intended to drive disambiguation prompts in the eligibility engine UI."
+  },
+  "vague_terms": [
+    {
+      "term": "bpl_family",
+      "used_by": [
+        "pmjay",
+        "pmay_gramin",
+        "pm_ujjwala",
+        "nsap_ignoaps",
+        "day_nulm",
+        "rsby"
+      ],
+      "definitions_found": [
+        {
+          "source": "secc_2011",
+          "definition": "Based on 7 deprivation indicators (rural) and 11 occupational categories (urban). Not income-based."
+        },
+        {
+          "source": "state_bpl_lists",
+          "definition": "Varies by state. Some use income cutoff (e.g. Haryana: family income up to Rs 2 lakh for DAY-NULM), some use SECC verbatim, some use NFSA/ration card as proxy."
+        },
+        {
+          "source": "planning_commission_poverty_line",
+          "definition": "Rs 32/day rural, Rs 47/day urban (Tendulkar, 2011-12). Outdated but still referenced."
+        },
+        {
+          "source": "niti_aayog_mpi",
+          "definition": "Multidimensional Poverty Index replaces BPL conceptually but is not used for scheme targeting."
+        }
+      ],
+      "conflict": "No single national BPL definition. SECC 2011 data is 15 years old — births, deaths, migration make it unreliable. States maintain parallel lists. A family excluded from SECC may appear on state BPL list and vice versa. Engine must check: (a) SECC listing, (b) state BPL list, (c) NFSA/ration card as fallback proxy."
+    },
+    {
+      "term": "small_marginal_farmer",
+      "used_by": [
+        "pm_kisan",
+        "pmfby"
+      ],
+      "definitions_found": [
+        {
+          "source": "pm_kisan_guidelines_2019",
+          "definition": "All landowning farmer families eligible (no size restriction since Feb 2019 expansion). Earlier was <=2 hectares."
+        },
+        {
+          "source": "agriculture_census_2015_16",
+          "definition": "Marginal: <1 ha. Small: 1-2 ha. Semi-medium: 2-4 ha. Medium: 4-10 ha. Large: >10 ha."
+        },
+        {
+          "source": "pmfby_operational_guidelines",
+          "definition": "All farmers with insurable interest — no landholding size filter."
+        }
+      ],
+      "conflict": "PM Kisan originally targeted small/marginal farmers (<=2 ha) but expanded to all in 2019. Some state portals and field officers still apply the old size filter. PMFBY has no size filter. The term 'small/marginal farmer' persists in public discourse but is no longer a formal eligibility gate for either scheme."
+    },
+    {
+      "term": "rural_area",
+      "used_by": [
+        "mgnrega",
+        "pmay_gramin",
+        "pm_ujjwala"
+      ],
+      "definitions_found": [
+        {
+          "source": "census_2011",
+          "definition": "Any habitation not classified as statutory town, census town, or cantonment board. Based on population, density, and % non-agricultural male workers."
+        },
+        {
+          "source": "administrative_definition",
+          "definition": "Area under Gram Panchayat jurisdiction. May include peri-urban areas that Census classifies as urban."
+        },
+        {
+          "source": "mgnrega_act_2005",
+          "definition": "Refers to 'rural area' without defining it; implementation follows Gram Panchayat boundaries."
+        },
+        {
+          "source": "state_revenue_records",
+          "definition": "Some states classify areas as rural/urban differently from Census for revenue purposes."
+        }
+      ],
+      "conflict": "Census definition and administrative definition diverge for ~3,800 census towns that lack statutory urban status. A person living in a census town under a Gram Panchayat may be 'rural' for MGNREGA but 'urban' for Census purposes. PM SVANidhi is expanding to peri-urban/census towns, further blurring the line. Engine should ask for both Gram Panchayat status and Census classification."
+    },
+    {
+      "term": "urban_area",
+      "used_by": [
+        "pmay_urban",
+        "pmay_plus",
+        "pm_svanidhi",
+        "day_nulm"
+      ],
+      "definitions_found": [
+        {
+          "source": "census_2011",
+          "definition": "Statutory towns (municipality/corporation/cantonment) + census towns (pop >=5000, density >=400/sq km, >=75% male non-agri workers)."
+        },
+        {
+          "source": "pmay_u_2.0_guidelines_2024",
+          "definition": "Statutory towns per Census 2011 or subsequently notified areas. Does NOT include census towns unless separately notified."
+        },
+        {
+          "source": "pm_svanidhi_restructured_2025",
+          "definition": "Statutory towns + being expanded to census towns and peri-urban areas in graded manner."
+        },
+        {
+          "source": "day_nulm_guidelines_2013",
+          "definition": "All statutory towns. Some states extend to census towns."
+        }
+      ],
+      "conflict": "PMAY-Urban requires statutory town status; DAY-NULM covers all statutory towns; PM SVANidhi is expanding beyond. A vendor in a census town may qualify for SVANidhi (post-expansion) but not PMAY-Urban. Engine must distinguish statutory vs census town."
+    },
+    {
+      "term": "ews_economically_weaker_section",
+      "used_by": [
+        "pmay_urban",
+        "pmay_plus"
+      ],
+      "definitions_found": [
+        {
+          "source": "pmay_u_2.0_guidelines_2024",
+          "definition": "Annual household income up to Rs 3 lakh."
+        },
+        {
+          "source": "ews_reservation_2019",
+          "definition": "For 10% reservation: family income <8 lakh AND land <5 acres AND house <1000 sq ft (urban) / <200 sq yards (rural). Completely different criteria."
+        },
+        {
+          "source": "earlier_pmay_u_1.0",
+          "definition": "Same Rs 3 lakh but carpet area cap 30 sq m."
+        }
+      ],
+      "conflict": "EWS for housing (PMAY) uses only income <=3L. EWS for reservation uses income <8L + asset tests. A person qualifying as EWS for reservation may be MIG for PMAY. Engine must not conflate the two definitions."
+    },
+    {
+      "term": "unorganized_worker",
+      "used_by": [
+        "pm_sym",
+        "pm_svanidhi",
+        "day_nulm"
+      ],
+      "definitions_found": [
+        {
+          "source": "unorganised_workers_social_security_act_2008",
+          "definition": "A home-based worker, self-employed worker, or wage worker in the unorganised sector — i.e. enterprises with <10 workers (without power) or <20 workers (with power)."
+        },
+        {
+          "source": "pm_sym_notification_2019",
+          "definition": "Illustrative list: home-based workers, street vendors, head loaders, brick kiln workers, cobblers, rag pickers, domestic workers, rickshaw pullers, landless labourers, construction workers, beedi workers, handloom workers, leather workers, etc."
+        },
+        {
+          "source": "e_shram_portal",
+          "definition": "Any worker not covered under EPFO or ESIC. Registration on e-Shram does not itself confer scheme eligibility but serves as identification."
+        }
+      ],
+      "conflict": "The term is defined by exclusion (not in organized sector) rather than by positive criteria. A gig worker (Uber driver, Zomato delivery) is arguably unorganized but may earn well above Rs 15,000/month — qualifying as unorganized worker but failing PM-SYM income test. A self-employed artisan may be both an 'unorganized worker' (PM-SYM) and a 'Vishwakarma artisan' (PM Vishwakarma) — engine should check both."
+    },
+    {
+      "term": "household_vs_family",
+      "used_by": [
+        "pm_kisan",
+        "mgnrega",
+        "pmjay",
+        "pm_ujjwala",
+        "pm_vishwakarma",
+        "pmmvy",
+        "atal_pension"
+      ],
+      "definitions_found": [
+        {
+          "source": "pm_kisan_guidelines",
+          "definition": "Family = husband, wife, and minor children. Each family gets one benefit."
+        },
+        {
+          "source": "mgnrega_act_2005",
+          "definition": "Household = all persons related by blood/marriage/adoption living together and sharing meals. 100 days per household."
+        },
+        {
+          "source": "pmjay_guidelines",
+          "definition": "Household as per SECC 2011 listing. Senior citizen 70+ cover is individual-level on top of household cover."
+        },
+        {
+          "source": "pm_vishwakarma_guidelines_2023",
+          "definition": "Family = husband, wife, and unmarried children. One member per family."
+        },
+        {
+          "source": "atal_pension_scheme",
+          "definition": "Individual subscriber. Income-tax-payer exclusion applies to the individual, not the household."
+        },
+        {
+          "source": "pmmvy_2.0_guidelines",
+          "definition": "Family income <8 lakh. Family not explicitly defined; appears to mean husband + wife unit."
+        }
+      ],
+      "conflict": "MGNREGA uses 'household' (can include extended family living together). PM Kisan and PM Vishwakarma use 'family' (nuclear: husband + wife + minor/unmarried children). In joint families, this distinction determines whether 1 or multiple benefits are payable. A joint family of 3 married brothers is 1 MGNREGA household but 3 PM Kisan families."
+    },
+    {
+      "term": "income_threshold",
+      "used_by": [
+        "pmay_urban",
+        "pm_sym",
+        "pmmvy",
+        "day_nulm"
+      ],
+      "definitions_found": [
+        {
+          "source": "pmay_u_2.0",
+          "definition": "Annual household income: EWS <=3L, LIG 3-6L, MIG 6-9L. Gross income."
+        },
+        {
+          "source": "pm_sym",
+          "definition": "Monthly income <=Rs 15,000 (= Rs 1.8L annual). Individual income."
+        },
+        {
+          "source": "pmmvy_2.0",
+          "definition": "Net family income <Rs 8L annual. But also category-based eligibility (SC/ST, BPL, e-Shram, PMJAY) regardless of income."
+        },
+        {
+          "source": "day_nulm",
+          "definition": "Urban poor — some states define as family income <=Rs 2L. No national income cutoff in guidelines."
+        },
+        {
+          "source": "pmay_gramin_exclusion",
+          "definition": "Income above Rs 15,000/month (= Rs 1.8L annual) is exclusion criterion."
+        }
+      ],
+      "conflict": "Income is variously measured as individual vs family vs household, gross vs net, monthly vs annual. PM-SYM uses individual monthly income; PMAY-Urban uses household annual gross; PMMVY uses net family income. A household where husband earns Rs 12,000/month and wife earns Rs 8,000/month: husband qualifies for PM-SYM individually, but household income Rs 20,000/month may disqualify from PMAY-Gramin. Engine must ask income at individual AND household level and apply the correct measure per scheme."
+    },
+    {
+      "term": "income_tax_payer",
+      "used_by": [
+        "pm_kisan",
+        "atal_pension",
+        "pm_sym"
+      ],
+      "definitions_found": [
+        {
+          "source": "pm_kisan_exclusion_2019",
+          "definition": "Person who paid income tax in the last assessment year. Appears to mean current/recent."
+        },
+        {
+          "source": "apy_amendment_oct_2022",
+          "definition": "Any citizen who IS or HAS BEEN an income-tax payer. Lifetime exclusion."
+        },
+        {
+          "source": "pm_sym_notification_2019",
+          "definition": "Should not be an income tax payee. Appears to mean currently."
+        }
+      ],
+      "conflict": "APY uses lifetime exclusion ('is or has been') — a person who filed ITR once in 2015 but is now below taxable income is still excluded from APY. PM Kisan and PM-SYM appear to use current/recent status. This is a critical difference for anyone who crossed the tax threshold temporarily."
+    },
+    {
+      "term": "pucca_house",
+      "used_by": [
+        "pmay_urban",
+        "pmay_gramin",
+        "pmay_plus"
+      ],
+      "definitions_found": [
+        {
+          "source": "pmay_u_2.0_guidelines_2024",
+          "definition": "An all-weather dwelling unit having roof and wall made of sturdy, modern, durable materials like burnt bricks, stones packed with cement/lime, cement concrete, timber, GI sheets, asbestos sheets, machine-made tiles etc. regardless of whether floor is kutcha."
+        },
+        {
+          "source": "secc_2011_housing_deprivation",
+          "definition": "Kutcha = walls and roof both kutcha. Zero/1/2 room kutcha house = housing deprived."
+        },
+        {
+          "source": "common_understanding",
+          "definition": "Permanent structure. But a tin-roof brick-wall house could be pucca by PMAY definition even if precarious."
+        }
+      ],
+      "conflict": "A house with brick walls but asbestos roof qualifies as 'pucca' under PMAY definition, disqualifying the family. But many such houses are structurally weak. The binary pucca/kutcha classification misses gradations. PMAY-Gramin uses SECC housing deprivation (0/1/2 room kutcha), which is different from PMAY-Urban's self-declaration of not owning pucca house anywhere in India."
+    },
+    {
+      "term": "greenfield_enterprise",
+      "used_by": [
+        "stand_up_india"
+      ],
+      "definitions_found": [
+        {
+          "source": "stand_up_india_guidelines_2016",
+          "definition": "First-time venture of the beneficiary in manufacturing, services, trading, or agri-allied sector."
+        },
+        {
+          "source": "common_business_usage",
+          "definition": "A completely new project on unused land/facility, as opposed to brownfield (expansion/renovation)."
+        }
+      ],
+      "conflict": "Stand-Up India defines greenfield as the beneficiary's first venture, not necessarily a brand-new facility. A woman who previously ran an informal food stall (unregistered) may be denied on grounds she is not a first-time entrepreneur, even though she never received formal credit. Field interpretation varies."
+    },
+    {
+      "term": "disability_threshold",
+      "used_by": [
+        "nsap_ignoaps",
+        "pmmvy",
+        "smile"
+      ],
+      "definitions_found": [
+        {
+          "source": "nsap_igndps_guidelines",
+          "definition": "Severe or multiple disability = 80% or more (for IGNDPS component under NSAP)."
+        },
+        {
+          "source": "pmmvy_2.0_guidelines",
+          "definition": "40% or more disability qualifies for PMMVY regardless of income."
+        },
+        {
+          "source": "rpwd_act_2016",
+          "definition": "Person with benchmark disability = 40% or more of specified disability."
+        }
+      ],
+      "conflict": "NSAP disability pension requires 80%+ disability. PMMVY maternity benefit accepts 40%+. RPwD Act benchmark is 40%. Different thresholds across schemes for the same underlying concept."
+    },
+    {
+      "term": "tenant_farmer",
+      "used_by": [
+        "pm_kisan",
+        "pmfby"
+      ],
+      "definitions_found": [
+        {
+          "source": "pm_kisan_guidelines_2019",
+          "definition": "Excluded — must own cultivable land. But some states (e.g. Odisha, Jharkhand) have included tenant farmers via state-level notification."
+        },
+        {
+          "source": "pmfby_operational_guidelines",
+          "definition": "Included — tenant farmers and sharecroppers with insurable interest are eligible. Must produce tenancy agreement or state-prescribed documents."
+        }
+      ],
+      "conflict": "A tenant farmer qualifies for PMFBY crop insurance but may be excluded from PM Kisan income support. This is paradoxical: the farmer insuring a crop under PMFBY may not receive the Rs 6000/year from PM Kisan. State-level variations in PM Kisan add further inconsistency."
+    },
+    {
+      "term": "street_vendor",
+      "used_by": [
+        "pm_svanidhi",
+        "pm_sym",
+        "day_nulm"
+      ],
+      "definitions_found": [
+        {
+          "source": "street_vendors_act_2014",
+          "definition": "A person engaged in vending of articles, goods, wares, food items or merchandise of everyday use or offering services to the general public, in a street, lane, sidewalk, footpath, pavement, public park or any other public place."
+        },
+        {
+          "source": "pm_svanidhi_guidelines",
+          "definition": "Must have CoV/ID card from ULB, or be identified in ULB survey, or have Letter of Recommendation from ULB/TVC."
+        },
+        {
+          "source": "pm_sym_illustrative_list",
+          "definition": "Street vendors listed as one category of unorganized worker."
+        }
+      ],
+      "conflict": "PM SVANidhi requires formal identification by ULB (certificate/survey/LoR). PM-SYM accepts self-declaration as unorganized worker. A vendor without ULB identification can join PM-SYM but not PM SVANidhi. Engine should flag: if vendor lacks ULB ID, recommend obtaining LoR first."
+    },
+    {
+      "term": "govt_employee_exclusion",
+      "used_by": [
+        "pm_kisan",
+        "pm_vishwakarma",
+        "pmmvy",
+        "pmay_gramin"
+      ],
+      "definitions_found": [
+        {
+          "source": "pm_kisan_exclusion",
+          "definition": "Current gazetted government employees excluded. Non-gazetted and contractual not excluded."
+        },
+        {
+          "source": "pm_vishwakarma_guidelines",
+          "definition": "Person in government service AND their family members not eligible."
+        },
+        {
+          "source": "pmmvy_2.0_guidelines",
+          "definition": "Regular employees of central/state govt or PSUs excluded. Contractual/daily-wage govt workers not excluded."
+        },
+        {
+          "source": "pmay_gramin_exclusion",
+          "definition": "Government employees excluded (no gazetted/non-gazetted distinction in exclusion list)."
+        }
+      ],
+      "conflict": "PM Kisan excludes only gazetted govt employees. PM Vishwakarma excludes ALL govt servants plus family. PMMVY excludes regular (not contractual) govt employees. PMAY-G excludes govt employees broadly. A non-gazetted govt peon: excluded from PM Vishwakarma and PMAY-G, but NOT from PM Kisan."
+    }
+  ],
+  "cross_scheme_contradictions": [
+    {
+      "type": "income_threshold_mismatch",
+      "schemes": [
+        "pmjay",
+        "pmay_urban"
+      ],
+      "detail": "Ayushman Bharat (PMJAY) uses SECC 2011 deprivation/occupational criteria — no income cutoff. PMAY-Urban uses explicit income slabs (EWS <3L, LIG 3-6L, MIG 6-9L). A family listed in SECC may have income >9L (e.g. due to economic improvement since 2011) and qualify for PMJAY but not PMAY-Urban. Conversely, a family with income <3L not listed in SECC gets PMAY-Urban but not PMJAY (unless age 70+ or ASHA/AWW)."
+    },
+    {
+      "type": "income_tax_payer_definition",
+      "schemes": [
+        "pm_kisan",
+        "atal_pension",
+        "pm_sym"
+      ],
+      "detail": "PM Kisan excludes current income-tax payers. APY excludes anyone who 'is or has been' an income-tax payer (lifetime ban, per Oct 2022 amendment). PM-SYM excludes current income-tax payees. A person who filed ITR in 2018 but is now below taxable income: excluded from APY, but eligible for PM Kisan and PM-SYM. This inconsistency means APY is stricter despite serving a similar demographic."
+    },
+    {
+      "type": "tenant_farmer_eligibility",
+      "schemes": [
+        "pm_kisan",
+        "pmfby"
+      ],
+      "detail": "PM Kisan requires land ownership — tenant farmers excluded (with limited state-level exceptions). PMFBY explicitly includes tenant farmers and sharecroppers with insurable interest. A tenant farmer can insure crops under PMFBY but cannot receive PM Kisan income support for the same agricultural activity."
+    },
+    {
+      "type": "age_range_for_pension_schemes",
+      "schemes": [
+        "pm_sym",
+        "atal_pension"
+      ],
+      "detail": "Both target the same demographic (unorganized workers, age 18-40) for post-60 pension. PM-SYM requires monthly income <=Rs 15,000 and excludes EPFO/ESIC/NPS members. APY has no income ceiling but excludes anyone who 'is or has been' an income-tax payer. A worker earning Rs 14,000/month who filed ITR once: eligible for PM-SYM but not APY. A worker earning Rs 20,000/month who never filed ITR: eligible for APY but not PM-SYM."
+    },
+    {
+      "type": "housing_benefit_exclusion_across_schemes",
+      "schemes": [
+        "pmay_urban",
+        "pmay_gramin"
+      ],
+      "detail": "PMAY-Urban requires 'not availed central/state housing benefit in last 20 years'. PMAY-Gramin selects from SECC/Awaas+ data. A family that received PMAY-Gramin benefit and later migrates to a city is excluded from PMAY-Urban for 20 years. But the reverse is not explicitly stated in PMAY-G guidelines, creating asymmetric exclusion."
+    },
+    {
+      "type": "credit_scheme_mutual_exclusion",
+      "schemes": [
+        "pm_vishwakarma",
+        "pm_mudra",
+        "pm_svanidhi"
+      ],
+      "detail": "PM Vishwakarma excludes anyone who availed PMEGP, PM SVANidhi, or Mudra loans in past 5 years (exception: fully repaid Mudra/SVANidhi). Mudra and SVANidhi have no such cross-exclusion. A street vendor who took SVANidhi loan cannot get PM Vishwakarma for 5 years even if the vendor also practices a traditional trade (e.g. cobbler who vends). But a Vishwakarma beneficiary can later take Mudra."
+    },
+    {
+      "type": "family_definition_inconsistency",
+      "schemes": [
+        "mgnrega",
+        "pm_kisan",
+        "pm_vishwakarma"
+      ],
+      "detail": "MGNREGA grants 100 days per household (including extended family under one roof). PM Kisan grants Rs 6000 per family (husband + wife + minor children). PM Vishwakarma allows one member per family (husband + wife + unmarried children). In a joint household of 3 married brothers: MGNREGA = 1 household (100 days total), PM Kisan = 3 families (Rs 18,000 total), PM Vishwakarma = 3 families (3 can apply separately). Same people, different counts."
+    },
+    {
+      "type": "urban_rural_boundary_for_housing",
+      "schemes": [
+        "pmay_urban",
+        "pmay_gramin"
+      ],
+      "detail": "PMAY-Urban covers statutory towns per Census 2011. PMAY-Gramin covers rural areas. A person in a census town (urban by Census but not a statutory town) falls in a gap: not covered by PMAY-Urban (requires statutory town) and not covered by PMAY-Gramin (Census says urban). Some states resolve this; others don't."
+    },
+    {
+      "type": "senior_citizen_age_threshold",
+      "schemes": [
+        "pmjay",
+        "nsap_ignoaps"
+      ],
+      "detail": "PMJAY expanded to all citizens 70+ regardless of socio-economic status (Oct 2024). NSAP old-age pension starts at 60 but requires BPL status. A senior citizen aged 65 who is BPL gets NSAP pension + PMJAY. A senior citizen aged 72 who is non-BPL gets PMJAY (70+ expansion) but NOT NSAP pension. The two schemes use different age gates for the same 'senior citizen' population."
+    },
+    {
+      "type": "lpg_connection_vs_bpl_definition",
+      "schemes": [
+        "pm_ujjwala",
+        "pmjay"
+      ],
+      "detail": "Ujjwala 2.0 covers BPL + migrants with self-declaration. PMJAY uses SECC 2011 listing. SECC exclusion criterion includes 'owns refrigerator or landline' which disqualifies from PMJAY, but Ujjwala has no such exclusion. A BPL family with a refrigerator: may get Ujjwala but not PMJAY."
+    }
+  ],
+  "overlaps": [
+    {
+      "schemes": [
+        "pm_kisan",
+        "mgnrega"
+      ],
+      "overlap": "A landowning small farmer in a rural area qualifies for both.",
+      "benefits_stack": true,
+      "note": "Complementary: PM Kisan provides Rs 6000/year income support; MGNREGA provides 100 days wage employment. No conflict. Engine should recommend applying for both."
+    },
+    {
+      "schemes": [
+        "pm_kisan",
+        "pmfby"
+      ],
+      "overlap": "Any landowning farmer in a notified crop area qualifies for both.",
+      "benefits_stack": true,
+      "note": "PM Kisan is income support; PMFBY is crop insurance. Complementary. Since 2020, PMFBY is voluntary for loanee farmers — engine should flag opt-in."
+    },
+    {
+      "schemes": [
+        "pmjay",
+        "nsap_ignoaps"
+      ],
+      "overlap": "BPL persons aged 60+ qualify for both health insurance (PMJAY) and old age pension (NSAP).",
+      "benefits_stack": true,
+      "note": "Different benefit types (health cover vs cash pension). Fully complementary."
+    },
+    {
+      "schemes": [
+        "pmjay",
+        "pmmvy"
+      ],
+      "overlap": "A pregnant woman who is a PMJAY beneficiary automatically qualifies for PMMVY regardless of income.",
+      "benefits_stack": true,
+      "note": "PMJAY beneficiary status is one of PMMVY's category-based eligibility routes. Engine should auto-flag PMMVY eligibility when PMJAY + pregnant."
+    },
+    {
+      "schemes": [
+        "pm_jan_dhan",
+        "pmjjby",
+        "pmsby",
+        "atal_pension"
+      ],
+      "overlap": "A Jan Dhan account holder aged 18-40 qualifies for all four: zero-balance account + life insurance (PMJJBY) + accident insurance (PMSBY) + pension (APY).",
+      "benefits_stack": true,
+      "note": "Jan Dhan is the gateway. PMJJBY/PMSBY premiums auto-debit from the account. APY contributions auto-debit. Engine should recommend the full Jan Dhan bundle."
+    },
+    {
+      "schemes": [
+        "pm_sym",
+        "atal_pension"
+      ],
+      "overlap": "An unorganized worker aged 18-40, income <=Rs 15,000/month, who has never filed ITR, qualifies for both pension schemes.",
+      "benefits_stack": false,
+      "note": "Both provide post-60 pension but are technically separate schemes. A person CAN enroll in both (PM-SYM Rs 3000/month + APY Rs 1000-5000/month). However, PM-SYM FAQ states those enrolled in APY are not barred, and vice versa. Benefits stack but total contribution burden may be high for low-income workers."
+    },
+    {
+      "schemes": [
+        "pm_vishwakarma",
+        "pm_mudra"
+      ],
+      "overlap": "A traditional artisan (e.g. carpenter, tailor) running a micro-enterprise could qualify for both.",
+      "benefits_stack": false,
+      "note": "PM Vishwakarma EXCLUDES those who availed Mudra in past 5 years (exception: fully repaid). Cannot be availed simultaneously. Engine must check: if Vishwakarma is more beneficial (5% interest + toolkit + training), recommend it over Mudra for eligible artisans."
+    },
+    {
+      "schemes": [
+        "pm_svanidhi",
+        "day_nulm"
+      ],
+      "overlap": "An urban street vendor qualifies for both SVANidhi (working capital loan) and DAY-NULM (self-employment loan + skill training).",
+      "benefits_stack": true,
+      "note": "SVANidhi provides micro-credit (Rs 15K-50K). DAY-NULM SEP provides larger loan (up to Rs 2L) with interest subsidy. Can be availed sequentially. SVANidhi is easier entry point; DAY-NULM for scaling up."
+    },
+    {
+      "schemes": [
+        "pm_ujjwala",
+        "pmay_gramin"
+      ],
+      "overlap": "A rural BPL woman qualifies for both free LPG connection and housing assistance.",
+      "benefits_stack": true,
+      "note": "Complementary. PMAY-G houses are designed to converge with Ujjwala LPG, Saubhagya electricity, and Jal Jeevan piped water. Engine should recommend full convergence bundle."
+    },
+    {
+      "schemes": [
+        "stand_up_india",
+        "pm_mudra"
+      ],
+      "overlap": "An SC/ST or woman entrepreneur starting a new manufacturing business could qualify for both.",
+      "benefits_stack": false,
+      "note": "Stand-Up India offers Rs 10L-1Cr for greenfield enterprises. Mudra offers up to Rs 20L (Tarun Plus). For loan amounts <=Rs 10L, Mudra may be simpler. For Rs 10L-1Cr, Stand-Up India is the only option. Cannot double-finance the same project, but different projects/phases could use different schemes."
+    },
+    {
+      "schemes": [
+        "pm_kisan",
+        "pmmvy"
+      ],
+      "overlap": "A pregnant woman from a PM Kisan beneficiary family automatically qualifies for PMMVY.",
+      "benefits_stack": true,
+      "note": "PM Kisan beneficiary status is one of PMMVY's category-based eligibility routes. Engine should auto-flag."
+    },
+    {
+      "schemes": [
+        "mgnrega",
+        "pm_sym"
+      ],
+      "overlap": "A rural manual labourer aged 18-40 earning <=Rs 15,000/month qualifies for both MGNREGA wage employment and PM-SYM pension.",
+      "benefits_stack": true,
+      "note": "MGNREGA job card holder status also qualifies the worker's wife for PMMVY. Triple overlap: MGNREGA + PM-SYM + PMMVY (for pregnant spouse)."
+    },
+    {
+      "schemes": [
+        "pmjay",
+        "smile"
+      ],
+      "overlap": "A transgender person listed in SECC or aged 70+ qualifies for both PMJAY health cover and SMILE transgender welfare benefits.",
+      "benefits_stack": true,
+      "note": "SMILE's medical component (gender-reaffirmation surgery) is delivered in convergence with PM-JAY. Complementary by design."
+    },
+    {
+      "schemes": [
+        "sukanya_samriddhi",
+        "pm_jan_dhan"
+      ],
+      "overlap": "A girl child's guardian can open both a Jan Dhan account (for self) and Sukanya Samriddhi account (for daughter).",
+      "benefits_stack": true,
+      "note": "Different purposes: Jan Dhan for financial inclusion of the adult; SSY for daughter's future savings at 8.2% interest."
+    },
+    {
+      "schemes": [
+        "startup_india",
+        "stand_up_india"
+      ],
+      "overlap": "An SC/ST or woman entrepreneur starting an innovative, scalable greenfield enterprise as a Pvt Ltd company qualifies for both.",
+      "benefits_stack": true,
+      "note": "Startup India provides tax exemption + recognition + Fund of Funds. Stand-Up India provides bank loan Rs 10L-1Cr. Complementary: one provides recognition/tax benefits, the other provides credit."
+    },
+    {
+      "schemes": [
+        "pmay_urban",
+        "day_nulm"
+      ],
+      "overlap": "An urban poor family qualifies for both housing (PMAY-U) and livelihood support (DAY-NULM).",
+      "benefits_stack": true,
+      "note": "PMAY-U 2.0 gives special focus to safai karamcharis, street vendors, and Vishwakarma artisans — the same groups targeted by DAY-NULM. Engine should recommend both."
+    }
+  ],
+  "prerequisite_chains": [
+    {
+      "chain": [
+        "pm_jan_dhan",
+        "pm_kisan"
+      ],
+      "reason": "PM Kisan requires a bank account for DBT. Jan Dhan provides zero-balance account to the unbanked. For a farmer without any bank account, Jan Dhan is the de-facto first step."
+    },
+    {
+      "chain": [
+        "pm_jan_dhan",
+        "pmjjby"
+      ],
+      "reason": "PMJJBY requires a savings bank account with auto-debit consent. Jan Dhan account satisfies this requirement. Premium of Rs 436 is auto-debited from the Jan Dhan account."
+    },
+    {
+      "chain": [
+        "pm_jan_dhan",
+        "pmsby"
+      ],
+      "reason": "PMSBY requires a savings bank account with Aadhaar linkage. Jan Dhan account with RuPay card provides this. The RuPay card itself carries Rs 2 lakh accidental cover even without PMSBY."
+    },
+    {
+      "chain": [
+        "pm_jan_dhan",
+        "atal_pension"
+      ],
+      "reason": "APY requires a savings bank account for auto-debit of contributions. Jan Dhan is the entry point for unbanked individuals who want to join APY."
+    },
+    {
+      "chain": [
+        "pm_jan_dhan",
+        "pm_sym"
+      ],
+      "reason": "PM-SYM requires a savings bank or Jan Dhan account. For unorganized workers without accounts, Jan Dhan is the prerequisite."
+    },
+    {
+      "chain": [
+        "pm_jan_dhan",
+        "pmjjby",
+        "pmsby",
+        "atal_pension"
+      ],
+      "reason": "Full financial inclusion stack: Jan Dhan account → PMJJBY life cover → PMSBY accident cover → APY pension. All four auto-debit from the same account. This is the 'Jan Suraksha' bundle that the government promotes as a single package."
+    },
+    {
+      "chain": [
+        "aadhaar",
+        "pm_jan_dhan",
+        "pm_kisan"
+      ],
+      "reason": "Aadhaar is required for KYC to open Jan Dhan account (though small accounts can be opened without). Jan Dhan account is then used for PM Kisan DBT. Aadhaar → Bank Account → Scheme enrollment is the standard chain."
+    },
+    {
+      "chain": [
+        "mgnrega_job_card",
+        "mgnrega"
+      ],
+      "reason": "MGNREGA requires job card registration at Gram Panchayat before demanding work. The job card itself is a prerequisite document, not automatic."
+    },
+    {
+      "chain": [
+        "secc_2011_listing",
+        "pmjay"
+      ],
+      "reason": "PMJAY eligibility (for non-senior, non-ASHA/AWW applicants) requires household to be in SECC 2011 database. If not listed, the person cannot enroll regardless of poverty level — unless the state has expanded using NFSA or other databases."
+    },
+    {
+      "chain": [
+        "secc_2011_or_awaas_plus",
+        "gram_sabha_verification",
+        "pmay_gramin"
+      ],
+      "reason": "PMAY-Gramin requires: (1) listing in SECC 2011 or Awaas+ 2018 survey, THEN (2) Gram Sabha verification/approval, THEN (3) house construction begins. Two-stage prerequisite."
+    },
+    {
+      "chain": [
+        "ulb_identification",
+        "pm_svanidhi"
+      ],
+      "reason": "PM SVANidhi requires Certificate of Vending / ULB survey identification / Letter of Recommendation from ULB. Without formal identification by the Urban Local Body, a street vendor cannot access the loan — even if they have been vending for decades."
+    },
+    {
+      "chain": [
+        "gram_panchayat_or_ulb_verification",
+        "pm_vishwakarma"
+      ],
+      "reason": "PM Vishwakarma requires skill verification by Gram Panchayat (rural) or ULB (urban) before CSC registration. This local verification is a gatekeeping step."
+    },
+    {
+      "chain": [
+        "dpiit_recognition",
+        "startup_india"
+      ],
+      "reason": "Startup India benefits (tax exemption, seed fund, Fund of Funds) require DPIIT recognition certificate obtained via the Startup India portal. Without recognition, the entity cannot access any scheme benefits."
+    },
+    {
+      "chain": [
+        "transgender_certificate",
+        "smile"
+      ],
+      "reason": "SMILE transgender sub-scheme requires Transgender Certificate issued via the National Portal for Transgender Persons. Without this certificate, transgender persons cannot access scholarships, medical support, or Garima Greh shelter homes under SMILE."
+    },
+    {
+      "chain": [
+        "pregnancy_registration",
+        "antenatal_checkup",
+        "pmmvy"
+      ],
+      "reason": "PMMVY requires: (1) pregnancy registration at Anganwadi/health facility, THEN (2) at least one antenatal checkup, THEN (3) first installment claim. Second installment requires child birth registration + immunization. Multi-step prerequisite chain."
+    },
+    {
+      "chain": [
+        "pm_vishwakarma_basic_training",
+        "pm_vishwakarma_first_loan"
+      ],
+      "reason": "Under PM Vishwakarma, the first tranche of credit support (Rs 1 lakh) is available only after completing basic skill training (5-7 days). Training is prerequisite to credit."
+    },
+    {
+      "chain": [
+        "pm_svanidhi_first_loan_repayment",
+        "pm_svanidhi_second_loan"
+      ],
+      "reason": "PM SVANidhi operates in tranches: first loan (Rs 15K) must be repaid on time to qualify for second loan (Rs 25K), which must be repaid for third loan (Rs 50K). Each tranche is prerequisite for the next."
+    },
+    {
+      "chain": [
+        "e_shram_registration",
+        "pm_sym"
+      ],
+      "reason": "While not strictly mandatory, e-Shram registration as an unorganized worker facilitates PM-SYM enrollment and is increasingly used as the identification mechanism. Some CSCs require e-Shram card for PM-SYM registration."
+    },
+    {
+      "chain": [
+        "pm_mudra_tarun_repayment",
+        "pm_mudra_tarun_plus"
+      ],
+      "reason": "Mudra Tarun Plus (Rs 10-20 lakh) is available only to those who have previously availed and successfully repaid a Tarun category loan (Rs 5-10 lakh)."
+    }
+  ]
+}

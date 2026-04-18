@@ -1,0 +1,1468 @@
+{
+  "meta": {
+    "version": "1.1",
+    "last_updated": "2026-04-17",
+    "total_schemes": 25,
+    "notes": "Eligibility expressed as logical rules. Vague terms flagged in ambiguity_map.json. Verified against official government sources Apr 2026."
+  },
+  "schemes": [
+    {
+      "id": "pm_kisan",
+      "name": "PM Kisan Samman Nidhi",
+      "ministry": "Agriculture",
+      "benefit": "Rs 6000/year in 3 installments",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "occupation",
+            "op": "includes",
+            "value": [
+              "farmer"
+            ],
+            "source": "guidelines_2019",
+            "confidence": "high"
+          },
+          {
+            "field": "land_ownership",
+            "op": "eq",
+            "value": true,
+            "source": "guidelines_2019",
+            "confidence": "high",
+            "note": "Must own cultivable land. Tenant farmers excluded per original guidelines but some states include them — see ambiguity_map"
+          },
+          {
+            "field": "family_category",
+            "op": "not_in",
+            "value": [
+              "institutional_landholder",
+              "former_or_current_constitutional_post_holder",
+              "former_or_current_minister_mp_mla_mlc_mayor_district_panchayat_chair",
+              "current_govt_employee_except_class4_mts",
+              "income_tax_payer",
+              "professional_registered",
+              "pensioner_above_10000_per_month"
+            ],
+            "source": "exclusion_criteria_2019",
+            "confidence": "high",
+            "note": "Excludes all serving/retired govt officers and employees of Central/State/PSE/autonomous bodies EXCEPT Class IV/Multi-Tasking Staff. Also excludes pensioners receiving Rs 10,000+ per month. Professionals = Doctors, Engineers, Lawyers, CAs, Architects registered and practicing."
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar",
+        "land_records",
+        "bank_account"
+      ],
+      "prerequisites": [],
+      "application_channel": "CSC / State agriculture dept / pm-kisan portal",
+      "ambiguity_flags": [
+        "tenant_farmer_inclusion",
+        "joint_family_land_ownership",
+        "state_level_variations"
+      ]
+    },
+    {
+      "id": "mgnrega",
+      "name": "Viksit Bharat Guarantee for Rozgar and Ajeevika Mission Gramin (VB-G RAM G)",
+      "ministry": "Rural Development",
+      "benefit": "125 days guaranteed wage employment per household per year (increased from 100 days under erstwhile MGNREGA)",
+      "status_note": "MGNREGA was repealed by Parliament in December 2025 and replaced by the VB-G RAM G Act 2025 (Presidential assent 21 Dec 2025). Key changes: guarantee increased to 125 days, 60-day no-work period during peak agricultural seasons, funding model changed to 60:40 Centre:State (90:10 for NE/Himalayan states). Implementing regulations being finalized as of Apr 2026.",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "age",
+            "op": "gte",
+            "value": 18,
+            "source": "vb_g_ram_g_act_2025",
+            "confidence": "high"
+          },
+          {
+            "field": "residence_type",
+            "op": "eq",
+            "value": "rural",
+            "source": "vb_g_ram_g_act_2025",
+            "confidence": "medium",
+            "note": "What counts as 'rural' varies — census vs administrative definition. See ambiguity_map"
+          },
+          {
+            "field": "willingness_unskilled_manual",
+            "op": "eq",
+            "value": true,
+            "source": "vb_g_ram_g_act_2025",
+            "confidence": "high"
+          }
+        ]
+      },
+      "documents_required": [
+        "job_card",
+        "aadhaar_optional_but_linked"
+      ],
+      "prerequisites": [
+        "job_card_registration"
+      ],
+      "application_channel": "Gram Panchayat",
+      "ambiguity_flags": [
+        "rural_definition",
+        "household_vs_individual",
+        "aadhaar_mandatory_or_not"
+      ]
+    },
+    {
+      "id": "pmjay",
+      "name": "Ayushman Bharat - Pradhan Mantri Jan Arogya Yojana",
+      "ministry": "Health and Family Welfare",
+      "benefit": "Rs 5 lakh/family/year health insurance for secondary and tertiary hospitalization",
+      "eligibility": {
+        "operator": "OR",
+        "conditions": [
+          {
+            "operator": "AND",
+            "conditions": [
+              {
+                "field": "bpl_listed",
+                "op": "eq",
+                "value": true,
+                "source": "secc_2011",
+                "confidence": "high",
+                "note": "Household must be listed in SECC 2011 deprivation/occupational categories. Rural: D1-D7 deprivation criteria. Urban: occupational categories like construction worker, domestic worker, ragpicker, street vendor etc."
+              },
+              {
+                "field": "family_category",
+                "op": "not_in",
+                "value": [
+                  "owns_motorised_vehicle",
+                  "owns_mechanised_agri_equipment",
+                  "owns_irrigated_land_above_threshold",
+                  "govt_employee_non_agricultural",
+                  "income_tax_payer",
+                  "owns_refrigerator_landline"
+                ],
+                "source": "secc_2011_exclusion",
+                "confidence": "high"
+              }
+            ]
+          },
+          {
+            "field": "age",
+            "op": "gte",
+            "value": 70,
+            "source": "cabinet_approval_sep_2024_launched_oct_2024",
+            "confidence": "high",
+            "note": "Cabinet approved 11 Sep 2024, PM launched 29 Oct 2024. All senior citizens aged 70+ eligible irrespective of socio-economic status, with separate Ayushman Vay Vandana Card and Rs 5 lakh top-up cover"
+          },
+          {
+            "field": "occupation",
+            "op": "includes",
+            "value": [
+              "asha_worker",
+              "anganwadi_worker",
+              "anganwadi_helper"
+            ],
+            "source": "interim_budget_feb_2024_implemented_mar_2024",
+            "confidence": "high",
+            "note": "Announced in Interim Budget 1 Feb 2024, implemented Mar 2024. ASHA/AWW/AWH and their families (~37 lakh families) included"
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar",
+        "secc_household_id_or_ration_card",
+        "mobile_number"
+      ],
+      "prerequisites": [
+        "secc_2011_listing_or_age_70_plus_or_asha_aww"
+      ],
+      "application_channel": "pmjay.gov.in / CSC / empanelled hospital helpdesk / Ayushman app",
+      "ambiguity_flags": [
+        "secc_data_outdated",
+        "state_level_expanded_databases",
+        "nfsa_convergence",
+        "senior_citizen_existing_scheme_overlap"
+      ]
+    },
+    {
+      "id": "pmay_gramin",
+      "name": "Pradhan Mantri Awas Yojana - Gramin",
+      "ministry": "Rural Development",
+      "benefit": "Financial assistance up to Rs 1.20 lakh (plain) / Rs 1.30 lakh (hilly/difficult) for pucca house construction + Rs 12,000 toilet under SBM",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "residence_type",
+            "op": "eq",
+            "value": "rural",
+            "source": "pmayg_guidelines_2016",
+            "confidence": "high"
+          },
+          {
+            "field": "bpl_listed",
+            "op": "eq",
+            "value": true,
+            "source": "secc_2011_awaas_plus_2018",
+            "confidence": "high",
+            "note": "Beneficiaries identified from SECC 2011 housing deprivation parameters and Awaas+ 2018 survey. Must be houseless or living in 0/1/2 room kutcha house"
+          },
+          {
+            "field": "family_category",
+            "op": "not_in",
+            "value": [
+              "owns_motorised_three_or_four_wheeler",
+              "income_tax_payer",
+              "govt_employee",
+              "owns_agri_land_above_threshold",
+              "kisan_credit_card_above_50000",
+              "non_agri_registered_enterprise",
+              "two_plus_rooms_pucca_walls_roof"
+            ],
+            "source": "secc_2011_exclusion_relaxed_aug_2024",
+            "confidence": "medium",
+            "note": "Exclusion criteria relaxed in Aug 2024: two-wheelers, motorised fishing boats, refrigerators, landline phones, income up to Rs 15,000/month REMOVED as exclusion grounds. Remaining exclusions include motorised 3/4-wheelers, KCC above Rs 50K, registered non-agri enterprises, 2+ room pucca houses"
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar",
+        "bank_account",
+        "secc_data_verification",
+        "gram_sabha_approval"
+      ],
+      "prerequisites": [
+        "secc_2011_or_awaas_plus_listing",
+        "gram_sabha_verification"
+      ],
+      "application_channel": "Gram Panchayat / pmayg.nic.in / AwaasSoft portal",
+      "ambiguity_flags": [
+        "secc_data_staleness",
+        "state_level_exclusion_variations",
+        "awaas_plus_coverage_gaps",
+        "land_ownership_for_construction"
+      ]
+    },
+    {
+      "id": "pmay_urban",
+      "name": "Pradhan Mantri Awas Yojana - Urban 2.0",
+      "ministry": "Housing and Urban Affairs",
+      "benefit": "Interest Subsidy Scheme (ISS): 4% p.a. on first Rs 8 lakh of home loan, max Rs 1.80 lakh in 5 annual installments / Rs 2.5 lakh central assistance for BLC (EWS only) / Affordable Housing in Partnership (AHP) / Affordable Rental Housing (ARH)",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "residence_type",
+            "op": "eq",
+            "value": "urban",
+            "source": "pmay_u_2.0_guidelines_2024",
+            "confidence": "high",
+            "note": "Must reside in statutory town per Census 2011 or subsequently notified area"
+          },
+          {
+            "field": "annual_income",
+            "op": "lte",
+            "value": 900000,
+            "source": "pmay_u_2.0_guidelines_2024",
+            "confidence": "high",
+            "note": "EWS: up to 3 lakh, LIG: 3-6 lakh, MIG: 6-9 lakh under PMAY-U 2.0. Earlier PMAY-U had MIG-I (6-12L) and MIG-II (12-18L) but those CLSS components are discontinued"
+          },
+          {
+            "field": "owns_pucca_house",
+            "op": "eq",
+            "value": false,
+            "source": "pmay_u_2.0_guidelines_2024",
+            "confidence": "high",
+            "note": "Beneficiary family must not own a pucca house anywhere in India"
+          },
+          {
+            "field": "previous_housing_benefit",
+            "op": "eq",
+            "value": false,
+            "source": "pmay_u_2.0_guidelines_2024",
+            "confidence": "high",
+            "note": "Must not have availed central/state housing scheme benefit in last 20 years"
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar",
+        "income_proof",
+        "bank_account",
+        "address_proof",
+        "no_pucca_house_declaration"
+      ],
+      "prerequisites": [],
+      "application_channel": "pmaymis.gov.in / CSC / ULB office",
+      "ambiguity_flags": [
+        "ews_vs_lig_vs_mig_income_thresholds_state_variations",
+        "pmay_u_1_vs_2_transition",
+        "clss_replaced_by_iss_in_2_0",
+        "blc_ahp_ews_only_iss_up_to_mig"
+      ]
+    },
+    {
+      "id": "pm_ujjwala",
+      "name": "Pradhan Mantri Ujjwala Yojana 2.0",
+      "ministry": "Petroleum and Natural Gas",
+      "benefit": "Free LPG connection (deposit-free cylinder + first refill + stove free of cost) + cash assistance Rs 2050 for 14.2kg / Rs 1300 for 5kg",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "gender",
+            "op": "eq",
+            "value": "female",
+            "source": "pmuy_guidelines_2021",
+            "confidence": "high",
+            "note": "Connection issued in name of adult woman of household"
+          },
+          {
+            "field": "age",
+            "op": "gte",
+            "value": 18,
+            "source": "pmuy_guidelines_2021",
+            "confidence": "high"
+          },
+          {
+            "field": "bpl_listed",
+            "op": "eq",
+            "value": true,
+            "source": "pmuy_guidelines_2016",
+            "confidence": "high",
+            "note": "BPL household per SECC data. Under 2.0, also covers migrants with self-declaration"
+          },
+          {
+            "field": "existing_lpg_connection",
+            "op": "eq",
+            "value": false,
+            "source": "pmuy_guidelines_2021",
+            "confidence": "high",
+            "note": "No existing LPG connection in household under any name"
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar",
+        "bank_account",
+        "bpl_ration_card_or_self_declaration",
+        "kyc_form"
+      ],
+      "prerequisites": [],
+      "application_channel": "LPG distributor (Indane/Bharat Gas/HP Gas) / pmuy.gov.in",
+      "ambiguity_flags": [
+        "migrant_self_declaration_scope",
+        "bpl_verification_method",
+        "ujjwala_1_vs_2_eligibility_expansion"
+      ]
+    },
+    {
+      "id": "pm_jan_dhan",
+      "name": "Pradhan Mantri Jan Dhan Yojana",
+      "ministry": "Finance",
+      "benefit": "Zero-balance bank account + free RuPay debit card + Rs 2 lakh accidental insurance (for accounts opened after 28.08.2018; Rs 1 lakh for earlier) + overdraft up to Rs 10,000 (after 6 months satisfactory conduct, one per household)",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "age",
+            "op": "gte",
+            "value": 10,
+            "source": "pmjdy_guidelines_2014",
+            "confidence": "high",
+            "note": "Minors above 10 can open with guardian. No upper age limit"
+          },
+          {
+            "field": "bank_account",
+            "op": "eq",
+            "value": false,
+            "source": "pmjdy_guidelines_2014",
+            "confidence": "medium",
+            "note": "Designed for unbanked persons not having any other account, but existing account holders can transfer to BSBD account"
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar_or_any_identity_proof",
+        "address_proof_optional"
+      ],
+      "prerequisites": [],
+      "application_channel": "Any bank branch / Business Correspondent (Bank Mitra)",
+      "ambiguity_flags": [
+        "low_risk_small_account_without_documents",
+        "existing_account_holder_transfer",
+        "overdraft_eligibility_6_month_conduct",
+        "rs_2_lakh_accident_cover_only_post_aug_2018_accounts"
+      ]
+    },
+    {
+      "id": "sukanya_samriddhi",
+      "name": "Sukanya Samriddhi Yojana",
+      "ministry": "Finance",
+      "benefit": "Savings account at 8.2% p.a. (Q1 FY2026-27) with EEE tax status; maturity at 21 years from opening",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "gender",
+            "op": "eq",
+            "value": "female",
+            "source": "ssy_scheme_2019",
+            "confidence": "high"
+          },
+          {
+            "field": "age",
+            "op": "lte",
+            "value": 10,
+            "source": "ssy_scheme_2019",
+            "confidence": "high",
+            "note": "Girl child must be below 10 years at time of account opening"
+          },
+          {
+            "field": "accounts_per_child",
+            "op": "lte",
+            "value": 1,
+            "source": "ssy_scheme_2019",
+            "confidence": "high",
+            "note": "Only one account per girl child. Max 2 accounts per family (exception for twins/triplets)"
+          },
+          {
+            "field": "residency",
+            "op": "eq",
+            "value": "resident_indian",
+            "source": "ssy_scheme_2019",
+            "confidence": "high",
+            "note": "NRIs not eligible"
+          }
+        ]
+      },
+      "documents_required": [
+        "girl_child_birth_certificate",
+        "guardian_identity_proof",
+        "guardian_address_proof",
+        "aadhaar"
+      ],
+      "prerequisites": [],
+      "application_channel": "Post office / authorized commercial bank branch",
+      "ambiguity_flags": [
+        "third_account_for_triplets",
+        "nri_status_post_opening",
+        "partial_withdrawal_conditions"
+      ]
+    },
+    {
+      "id": "pm_mudra",
+      "name": "Pradhan Mantri Mudra Yojana",
+      "ministry": "Finance",
+      "benefit": "Collateral-free business loans: Shishu (up to Rs 50,000), Kishore (50,001 to 5 lakh), Tarun (5 lakh to 10 lakh), Tarun Plus (10 lakh to 20 lakh)",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "age",
+            "op": "gte",
+            "value": 18,
+            "source": "pmmy_guidelines_2015",
+            "confidence": "high"
+          },
+          {
+            "field": "age",
+            "op": "lte",
+            "value": 65,
+            "source": "pmmy_guidelines_2015",
+            "confidence": "medium",
+            "note": "Upper age limit varies by lender"
+          },
+          {
+            "field": "occupation",
+            "op": "includes",
+            "value": [
+              "micro_enterprise",
+              "small_business",
+              "trader",
+              "manufacturer",
+              "service_provider",
+              "agri_allied"
+            ],
+            "source": "pmmy_guidelines_2015",
+            "confidence": "high",
+            "note": "Non-corporate, non-farm small/micro enterprises in manufacturing, trading, services, agri-allied activities"
+          },
+          {
+            "field": "loan_purpose",
+            "op": "not_in",
+            "value": [
+              "personal_consumption",
+              "core_agriculture"
+            ],
+            "source": "pmmy_guidelines_2015",
+            "confidence": "high"
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar",
+        "pan",
+        "identity_proof",
+        "address_proof",
+        "business_proof",
+        "bank_statements_6_months"
+      ],
+      "prerequisites": [],
+      "application_channel": "Any bank / NBFC / MFI / udyamimitra.in portal",
+      "ambiguity_flags": [
+        "interest_rate_varies_by_lender",
+        "tarun_plus_requires_prior_tarun_repayment",
+        "no_fixed_national_interest_rate"
+      ]
+    },
+    {
+      "id": "stand_up_india",
+      "name": "Stand-Up India Scheme",
+      "ministry": "Finance (Department of Financial Services)",
+      "benefit": "Composite loan (term loan + working capital) between Rs 10 lakh and Rs 1 crore for greenfield enterprise",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "age",
+            "op": "gte",
+            "value": 18,
+            "source": "stand_up_india_guidelines_2016",
+            "confidence": "high"
+          },
+          {
+            "operator": "OR",
+            "conditions": [
+              {
+                "field": "gender",
+                "op": "eq",
+                "value": "female",
+                "source": "stand_up_india_guidelines_2016",
+                "confidence": "high"
+              },
+              {
+                "field": "caste_category",
+                "op": "includes",
+                "value": [
+                  "SC",
+                  "ST"
+                ],
+                "source": "stand_up_india_guidelines_2016",
+                "confidence": "high"
+              }
+            ]
+          },
+          {
+            "field": "enterprise_type",
+            "op": "eq",
+            "value": "greenfield",
+            "source": "stand_up_india_guidelines_2016",
+            "confidence": "high",
+            "note": "First-time venture in manufacturing, services, trading, or agri-allied. Not for expanding existing business"
+          },
+          {
+            "field": "loan_default",
+            "op": "eq",
+            "value": false,
+            "source": "stand_up_india_guidelines_2016",
+            "confidence": "high",
+            "note": "Borrower must not be in default to any bank/financial institution"
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar",
+        "pan",
+        "identity_proof",
+        "caste_certificate_if_sc_st",
+        "business_plan_project_report",
+        "address_proof"
+      ],
+      "prerequisites": [],
+      "application_channel": "Any scheduled commercial bank branch / standupmitra.in portal",
+      "ambiguity_flags": [
+        "51_percent_shareholding_for_non_individual_entities",
+        "greenfield_definition_strictness",
+        "budget_2025_separate_scheme_2_crore_sc_st_women_not_standup_relaunch"
+      ]
+    },
+    {
+      "id": "pm_vishwakarma",
+      "name": "PM Vishwakarma",
+      "ministry": "Micro, Small and Medium Enterprises",
+      "benefit": "Recognition (certificate + ID), skill training (Basic: 5-7 days, Advanced: 15 days, Rs 500/day stipend), toolkit incentive up to Rs 15,000, collateral-free loans in 2 tranches: Rs 1 lakh (18-month tenure) then Rs 2 lakh (30-month tenure) at 5% interest (8% govt subvention to banks), digital transaction incentive Re 1/txn up to 100/month",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "age",
+            "op": "gte",
+            "value": 18,
+            "source": "pm_vishwakarma_guidelines_2023",
+            "confidence": "high"
+          },
+          {
+            "field": "occupation",
+            "op": "includes",
+            "value": [
+              "carpenter",
+              "blacksmith",
+              "goldsmith",
+              "potter",
+              "sculptor",
+              "cobbler",
+              "mason",
+              "basket_weaver",
+              "doll_maker",
+              "barber",
+              "garland_maker",
+              "washerman",
+              "tailor",
+              "fishing_net_maker",
+              "locksmith",
+              "armourer",
+              "boat_maker",
+              "hammer_and_toolkit_maker"
+            ],
+            "source": "pm_vishwakarma_guidelines_2023",
+            "confidence": "high",
+            "note": "Must be engaged in one of 18 family-based traditional trades in unorganized sector on self-employment basis"
+          },
+          {
+            "field": "previous_credit_scheme",
+            "op": "eq",
+            "value": false,
+            "source": "pm_vishwakarma_guidelines_2023",
+            "confidence": "high",
+            "note": "Must not have availed loans under PMEGP, PM SVANidhi, or Mudra in past 5 years. Exception: fully repaid Mudra/SVANidhi borrowers eligible. PMEGP beneficiaries within 5 years are ineligible regardless of repayment status"
+          },
+          {
+            "field": "family_category",
+            "op": "not_in",
+            "value": [
+              "govt_employee"
+            ],
+            "source": "pm_vishwakarma_guidelines_2023",
+            "confidence": "high",
+            "note": "Person in government service and their family members not eligible"
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar",
+        "mobile_number",
+        "bank_account",
+        "skill_verification_by_gram_panchayat_or_ulb"
+      ],
+      "prerequisites": [
+        "aadhaar_ekyc",
+        "gram_panchayat_or_ulb_verification"
+      ],
+      "application_channel": "CSC / pmvishwakarma.gov.in (via biometric authentication)",
+      "ambiguity_flags": [
+        "one_member_per_family_restriction",
+        "traditional_trade_verification_subjective",
+        "repaid_mudra_svanidhi_exception"
+      ]
+    },
+    {
+      "id": "pm_svanidhi",
+      "name": "PM Street Vendor's AtmaNirbhar Nidhi (PM SVANidhi)",
+      "ministry": "Housing and Urban Affairs",
+      "benefit": "Collateral-free working capital loan: 1st tranche up to Rs 15,000 (12 months), 2nd up to Rs 25,000 (18 months), 3rd up to Rs 50,000 (36 months) + 7% interest subsidy + digital cashback",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "occupation",
+            "op": "includes",
+            "value": [
+              "street_vendor"
+            ],
+            "source": "pm_svanidhi_guidelines_2020",
+            "confidence": "high"
+          },
+          {
+            "field": "residence_type",
+            "op": "eq",
+            "value": "urban",
+            "source": "pm_svanidhi_guidelines_2020",
+            "confidence": "high",
+            "note": "Street vendors in urban areas. Being expanded to census towns and peri-urban areas under restructured scheme"
+          },
+          {
+            "operator": "OR",
+            "conditions": [
+              {
+                "field": "vending_certificate",
+                "op": "eq",
+                "value": true,
+                "source": "pm_svanidhi_guidelines_2020",
+                "confidence": "high",
+                "note": "Certificate of Vending / ID card issued by ULB"
+              },
+              {
+                "field": "ulb_survey_identified",
+                "op": "eq",
+                "value": true,
+                "source": "pm_svanidhi_guidelines_2020",
+                "confidence": "high",
+                "note": "Identified in ULB survey but not yet issued certificate"
+              },
+              {
+                "field": "letter_of_recommendation",
+                "op": "eq",
+                "value": true,
+                "source": "pm_svanidhi_guidelines_2020",
+                "confidence": "high",
+                "note": "LoR issued by ULB/TVC for vendors missed in survey or started after survey"
+              }
+            ]
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar",
+        "vending_certificate_or_lor_or_survey_id",
+        "bank_account",
+        "mobile_number"
+      ],
+      "prerequisites": [
+        "ulb_identification_or_lor"
+      ],
+      "application_channel": "pmsvanidhi.mohua.gov.in / CSC",
+      "ambiguity_flags": [
+        "vendor_identification_process_varies_by_ulb",
+        "peri_urban_expansion_timeline",
+        "restructured_loan_amounts_rollout"
+      ]
+    },
+    {
+      "id": "pm_sym",
+      "name": "Pradhan Mantri Shram Yogi Maandhan (PM-SYM) — National Pension for Unorganized Workers",
+      "ministry": "Labour and Employment",
+      "benefit": "Guaranteed monthly pension of Rs 3,000 after age 60; 50% family pension to spouse on death",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "age",
+            "op": "gte",
+            "value": 18,
+            "source": "pm_sym_notification_2019",
+            "confidence": "high"
+          },
+          {
+            "field": "age",
+            "op": "lte",
+            "value": 40,
+            "source": "pm_sym_notification_2019",
+            "confidence": "high"
+          },
+          {
+            "field": "annual_income",
+            "op": "lte",
+            "value": 180000,
+            "source": "pm_sym_notification_2019",
+            "confidence": "high",
+            "note": "Monthly income up to Rs 15,000"
+          },
+          {
+            "field": "occupation",
+            "op": "includes",
+            "value": [
+              "unorganized_worker"
+            ],
+            "source": "pm_sym_notification_2019",
+            "confidence": "high",
+            "note": "Home-based workers, street vendors, head loaders, brick kiln workers, cobblers, rag pickers, domestic workers, rickshaw pullers, landless labourers, construction workers, beedi workers, handloom workers, leather workers etc."
+          },
+          {
+            "field": "statutory_social_security",
+            "op": "eq",
+            "value": false,
+            "source": "pm_sym_notification_2019",
+            "confidence": "high",
+            "note": "Must not be covered under EPFO, ESIC, or NPS (govt funded)"
+          },
+          {
+            "field": "family_category",
+            "op": "not_in",
+            "value": [
+              "income_tax_payer"
+            ],
+            "source": "pm_sym_notification_2019",
+            "confidence": "high"
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar",
+        "bank_account_or_jan_dhan_account",
+        "mobile_number"
+      ],
+      "prerequisites": [
+        "savings_bank_account"
+      ],
+      "application_channel": "CSC / maandhan.in portal",
+      "ambiguity_flags": [
+        "unorganized_worker_definition_broad",
+        "monthly_income_verification_method",
+        "overlap_with_atal_pension_yojana"
+      ]
+    },
+    {
+      "id": "atal_pension",
+      "name": "Atal Pension Yojana",
+      "ministry": "Finance",
+      "benefit": "Guaranteed monthly pension of Rs 1,000 to Rs 5,000 after age 60 depending on contribution; spouse continues same pension; nominee gets accumulated corpus",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "age",
+            "op": "gte",
+            "value": 18,
+            "source": "apy_scheme_2015",
+            "confidence": "high"
+          },
+          {
+            "field": "age",
+            "op": "lte",
+            "value": 40,
+            "source": "apy_scheme_2015",
+            "confidence": "high"
+          },
+          {
+            "field": "bank_account",
+            "op": "eq",
+            "value": true,
+            "source": "apy_scheme_2015",
+            "confidence": "high",
+            "note": "Must have a savings bank account or post office savings account"
+          },
+          {
+            "field": "family_category",
+            "op": "not_in",
+            "value": [
+              "income_tax_payer"
+            ],
+            "source": "apy_amendment_oct_2022",
+            "confidence": "high",
+            "note": "From 1 Oct 2022, any citizen who 'is or has been' an income-tax payer is not eligible to join APY. This is a lifetime exclusion. Existing subscribers who joined before 1 Oct 2022 are grandfathered and not affected. If a post-Oct-2022 subscriber is found to have been a taxpayer, account is closed and accumulated wealth returned"
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar",
+        "bank_account",
+        "mobile_number"
+      ],
+      "prerequisites": [
+        "savings_bank_account"
+      ],
+      "application_channel": "Bank branch / post office / online banking",
+      "ambiguity_flags": [
+        "income_tax_payer_ever_vs_current",
+        "overlap_with_nps_and_epfo",
+        "govt_employee_can_join_but_no_co_contribution"
+      ]
+    },
+    {
+      "id": "pmmvy",
+      "name": "Pradhan Mantri Matru Vandana Yojana (PMMVY)",
+      "ministry": "Women and Child Development",
+      "benefit": "Rs 5,000 in 2 installments for first living child; Rs 6,000 in 1 installment for second child if girl",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "gender",
+            "op": "eq",
+            "value": "female",
+            "source": "pmmvy_2.0_guidelines_2022",
+            "confidence": "high"
+          },
+          {
+            "field": "age",
+            "op": "gte",
+            "value": 18,
+            "source": "pmmvy_2.0_guidelines_2022",
+            "confidence": "high",
+            "note": "Official guideline: 18 years 7 months to 55 years at time of childbirth. Engine uses age >= 18 as approximation since exact months not tracked"
+          },
+          {
+            "field": "pregnancy_or_lactating",
+            "op": "eq",
+            "value": true,
+            "source": "pmmvy_2.0_guidelines_2022",
+            "confidence": "high",
+            "note": "Must be pregnant or lactating mother"
+          },
+          {
+            "field": "annual_income",
+            "op": "lte",
+            "value": 800000,
+            "source": "pmmvy_2.0_guidelines_2022",
+            "confidence": "medium",
+            "note": "Net family income less than Rs 8 lakh per annum. Also eligible: SC/ST women, BPL ration card holders, PMJAY beneficiaries, e-Shram card holders, MGNREGA job card holders, PM-Kisan beneficiaries, 40%+ disability, ASHA/AWW/AWH"
+          },
+          {
+            "field": "family_category",
+            "op": "not_in",
+            "value": [
+              "central_govt_regular_employee",
+              "state_govt_regular_employee",
+              "psu_regular_employee",
+              "receiving_similar_maternity_benefit_under_other_law"
+            ],
+            "source": "pmmvy_2.0_guidelines_2022",
+            "confidence": "high"
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar",
+        "bank_account_aadhaar_linked",
+        "mcp_card",
+        "pregnancy_registration",
+        "child_birth_certificate_for_2nd_installment",
+        "immunization_record"
+      ],
+      "prerequisites": [
+        "pregnancy_registration_at_anganwadi_or_health_facility",
+        "antenatal_checkup"
+      ],
+      "application_channel": "Anganwadi Centre / pmmvy.wcd.gov.in / ASHA worker",
+      "ambiguity_flags": [
+        "income_vs_category_based_eligibility_overlap",
+        "second_child_girl_only",
+        "270_day_claim_window",
+        "institutional_delivery_convergence_with_jsy"
+      ]
+    },
+    {
+      "id": "pmfby",
+      "name": "Pradhan Mantri Fasal Bima Yojana",
+      "ministry": "Agriculture and Farmers Welfare",
+      "benefit": "Crop insurance cover against all non-preventable natural risks pre-sowing to post-harvest. Farmer premium: Kharif 2%, Rabi 1.5%, commercial/horticulture 5%. Balance premium shared by Centre and State.",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "occupation",
+            "op": "includes",
+            "value": [
+              "farmer"
+            ],
+            "source": "pmfby_operational_guidelines_2016",
+            "confidence": "high",
+            "note": "All farmers including sharecroppers and tenant farmers growing notified crops in notified areas are eligible"
+          },
+          {
+            "field": "land_ownership",
+            "op": "includes",
+            "value": [
+              true,
+              false
+            ],
+            "source": "pmfby_operational_guidelines_2016",
+            "confidence": "high",
+            "note": "Both land-owning and non-land-owning farmers (sharecroppers/tenants with insurable interest) eligible. Tenant farmers need land tenancy agreement or other state-prescribed documents"
+          },
+          {
+            "field": "notified_crop_in_notified_area",
+            "op": "eq",
+            "value": true,
+            "source": "pmfby_operational_guidelines_2016",
+            "confidence": "high",
+            "note": "Crop and area must be notified by state government for the season. Scheme operates on area-approach basis"
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar",
+        "land_records_or_tenancy_agreement",
+        "bank_account",
+        "crop_sowing_declaration",
+        "premium_payment"
+      ],
+      "prerequisites": [],
+      "application_channel": "pmfby.gov.in / CSC / bank branch / insurance company / crop insurance app",
+      "ambiguity_flags": [
+        "voluntary_since_2020_for_loanee_farmers",
+        "state_level_notification_varies",
+        "several_states_exited_scheme",
+        "tenant_farmer_document_requirements_vary_by_state"
+      ]
+    },
+    {
+      "id": "pm_poshan",
+      "name": "PM POSHAN (Pradhan Mantri Poshan Shakti Nirman) — erstwhile Mid-Day Meal Scheme",
+      "ministry": "Education",
+      "benefit": "One free hot cooked meal per school day. Primary: 450 cal / 12g protein. Upper primary: 700 cal / 20g protein. Covers food grains, cooking cost, cook-cum-helper honorarium.",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "age",
+            "op": "gte",
+            "value": 3,
+            "source": "pm_poshan_guidelines_2021_nep_2020",
+            "confidence": "medium",
+            "note": "Covers children from Balvatika-1 (pre-primary, age ~3) through Class VIII (age ~14). Balvatika tiers: BV-1 ages 3-4, BV-2 ages 4-5, BV-3 ages 5-6. Scheme is class-based not age-based; ages are approximate"
+          },
+          {
+            "field": "age",
+            "op": "lte",
+            "value": 14,
+            "source": "pm_poshan_guidelines_2021",
+            "confidence": "medium",
+            "note": "No strict upper age limit; eligibility is by class (up to Class VIII) not age"
+          },
+          {
+            "field": "school_type",
+            "op": "includes",
+            "value": [
+              "government_school",
+              "government_aided_school",
+              "local_body_school",
+              "special_training_centre",
+              "madarsa_under_ssa",
+              "maktab_under_ssa"
+            ],
+            "source": "pm_poshan_guidelines_2021_nfsa_2013",
+            "confidence": "high",
+            "note": "Private unaided schools are NOT covered. Universal within eligible school types — no income/caste filter"
+          }
+        ]
+      },
+      "documents_required": [
+        "school_enrollment"
+      ],
+      "prerequisites": [
+        "enrollment_in_eligible_school"
+      ],
+      "application_channel": "Automatic — provided through school. No individual application needed.",
+      "ambiguity_flags": [
+        "private_school_exclusion",
+        "summer_vacation_meals_only_in_drought_areas",
+        "balvatika_coverage_new_addition"
+      ]
+    },
+    {
+      "id": "nsap_ignoaps",
+      "name": "National Social Assistance Programme — Indira Gandhi National Old Age Pension Scheme (IGNOAPS)",
+      "ministry": "Rural Development",
+      "benefit": "Monthly pension: Rs 200 for age 60-79, Rs 500 for age 80+. States may top up (actual amount Rs 200-1000+ depending on state).",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "age",
+            "op": "gte",
+            "value": 60,
+            "source": "nsap_guidelines_2014",
+            "confidence": "high"
+          },
+          {
+            "field": "bpl_listed",
+            "op": "eq",
+            "value": true,
+            "source": "nsap_guidelines_2014",
+            "confidence": "high",
+            "note": "Must belong to household living below poverty line as per GoI criteria. BPL list prepared by states"
+          },
+          {
+            "field": "destitute",
+            "op": "eq",
+            "value": true,
+            "source": "nsap_guidelines_2014",
+            "confidence": "low",
+            "note": "Originally required under NOAPS (1995). When renamed to IGNOAPS in 2007, primary criterion changed to BPL household. Some states still apply destitution language in implementation but Central guidelines since 2007 use BPL as the main criterion"
+          }
+        ]
+      },
+      "documents_required": [
+        "age_proof",
+        "bpl_certificate_or_ration_card",
+        "aadhaar",
+        "bank_account"
+      ],
+      "prerequisites": [
+        "bpl_listing"
+      ],
+      "application_channel": "State Social Welfare Department / District Social Welfare Officer / Gram Panchayat",
+      "ambiguity_flags": [
+        "bpl_list_outdated",
+        "destitute_definition_subjective",
+        "state_topup_varies_widely",
+        "nsap_also_covers_widow_disability_family_benefit_annapurna"
+      ]
+    },
+    {
+      "id": "pmjjby",
+      "name": "Pradhan Mantri Jeevan Jyoti Bima Yojana",
+      "ministry": "Finance",
+      "benefit": "Life insurance cover of Rs 2 lakh for death due to any reason. Annual premium Rs 436 (auto-debited from bank account). Renewable yearly.",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "age",
+            "op": "gte",
+            "value": 18,
+            "source": "pmjjby_rules_2022",
+            "confidence": "high"
+          },
+          {
+            "field": "age",
+            "op": "lte",
+            "value": 50,
+            "source": "pmjjby_rules_2022",
+            "confidence": "high",
+            "note": "Joining age 18-50. If enrolled before 50, coverage continues till age 55 with annual renewal"
+          },
+          {
+            "field": "bank_account",
+            "op": "eq",
+            "value": true,
+            "source": "pmjjby_rules_2022",
+            "confidence": "high"
+          },
+          {
+            "field": "aadhaar",
+            "op": "eq",
+            "value": true,
+            "source": "pmjjby_rules_2022",
+            "confidence": "high",
+            "note": "Aadhaar must be linked to bank account"
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar",
+        "bank_account",
+        "consent_form_auto_debit"
+      ],
+      "prerequisites": [
+        "savings_bank_account_or_post_office_account"
+      ],
+      "application_channel": "Bank branch / post office / jansuraksha.gov.in / net banking",
+      "ambiguity_flags": [
+        "premium_revised_from_330_to_436_in_2022",
+        "30_day_lien_period_for_non_accidental_death",
+        "nri_eligible_if_indian_bank_account",
+        "one_account_only_even_with_multiple_banks"
+      ]
+    },
+    {
+      "id": "pmsby",
+      "name": "Pradhan Mantri Suraksha Bima Yojana",
+      "ministry": "Finance",
+      "benefit": "Accidental insurance: Rs 2 lakh for accidental death or permanent total disability, Rs 1 lakh for permanent partial disability. Annual premium Rs 20.",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "age",
+            "op": "gte",
+            "value": 18,
+            "source": "pmsby_rules_2015",
+            "confidence": "high"
+          },
+          {
+            "field": "age",
+            "op": "lte",
+            "value": 70,
+            "source": "pmsby_rules_2015",
+            "confidence": "high"
+          },
+          {
+            "field": "bank_account",
+            "op": "eq",
+            "value": true,
+            "source": "pmsby_rules_2015",
+            "confidence": "high"
+          },
+          {
+            "field": "aadhaar",
+            "op": "eq",
+            "value": true,
+            "source": "pmsby_rules_2015",
+            "confidence": "high",
+            "note": "Aadhaar must be linked to bank account for auto-debit of premium"
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar",
+        "bank_account",
+        "consent_form_auto_debit"
+      ],
+      "prerequisites": [
+        "savings_bank_account"
+      ],
+      "application_channel": "Bank branch / post office / jansuraksha.gov.in / net banking",
+      "ambiguity_flags": [
+        "natural_death_not_covered",
+        "premium_was_12_initially_revised_to_20",
+        "rupay_card_must_have_one_transaction_in_90_days_for_accidental_cover"
+      ]
+    },
+    {
+      "id": "day_nulm",
+      "name": "Deendayal Antyodaya Yojana — National Urban Livelihoods Mission (DAY-NULM)",
+      "ministry": "Housing and Urban Affairs",
+      "status": "discontinued_sep_2024",
+      "status_note": "DAY-NULM was discontinued on 30 September 2024 and replaced by Deendayal Jan Aajeevika Yojana - Shehari (D-JAY(S)) as pilot implementation. Eligibility rules retained here for reference and for users who may still be in the transition pipeline.",
+      "benefit": "Self-Employment Programme: subsidised loans up to Rs 2 lakh (individual) / Rs 10 lakh (group, Rs 2 lakh per member or Rs 10 lakh whichever lower, min 3 members), interest subsidy above 7%. Skill training, shelter for homeless (SUH), SHG support.",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "age",
+            "op": "gte",
+            "value": 18,
+            "source": "day_nulm_guidelines_2016",
+            "confidence": "high"
+          },
+          {
+            "field": "residence_type",
+            "op": "eq",
+            "value": "urban",
+            "source": "day_nulm_guidelines_2013",
+            "confidence": "high",
+            "note": "Applicable in all statutory towns. Urban poor households as target group"
+          },
+          {
+            "field": "bpl_listed",
+            "op": "eq",
+            "value": true,
+            "source": "day_nulm_guidelines_2013",
+            "confidence": "medium",
+            "note": "Urban poor families. Some states define as annual family income up to Rs 2 lakh. For group enterprises, minimum 70% members must be from urban poor families"
+          }
+        ]
+      },
+      "documents_required": [
+        "aadhaar",
+        "address_proof",
+        "bank_account",
+        "identity_proof",
+        "income_proof_or_bpl_card"
+      ],
+      "prerequisites": [],
+      "application_channel": "City/ULB NULM office / nulm.gov.in / bank branch",
+      "ambiguity_flags": [
+        "urban_poor_definition_varies_by_state",
+        "no_minimum_education_required",
+        "sep_est_p_shelter_are_different_components",
+        "replaced_sjsry"
+      ]
+    },
+    {
+      "id": "smile",
+      "name": "SMILE — Support for Marginalized Individuals for Livelihood and Enterprise",
+      "ministry": "Social Justice and Empowerment",
+      "benefit": "Two sub-schemes: (1) Transgender welfare: scholarships (Class 9 to PG), skill development under PM-DAKSH, composite medical health including gender-reaffirmation surgery via PM-JAY, Garima Greh shelter homes. (2) Beggars rehabilitation: survey/identification, shelter, skill development, comprehensive resettlement.",
+      "eligibility": {
+        "operator": "OR",
+        "conditions": [
+          {
+            "operator": "AND",
+            "conditions": [
+              {
+                "field": "gender",
+                "op": "eq",
+                "value": "transgender",
+                "source": "smile_scheme_2022",
+                "confidence": "high",
+                "note": "Must possess Transgender Certificate issued via National Portal for Transgender Persons"
+              },
+              {
+                "field": "scholarship_other_source",
+                "op": "eq",
+                "value": false,
+                "source": "smile_scheme_2022",
+                "confidence": "high",
+                "note": "For scholarship component: should not be receiving similar scholarship from other central/state source"
+              }
+            ]
+          },
+          {
+            "field": "occupation",
+            "op": "includes",
+            "value": [
+              "person_engaged_in_begging"
+            ],
+            "source": "smile_scheme_2022",
+            "confidence": "medium",
+            "note": "Persons engaged in the act of begging identified through survey by implementing agencies. Started as pilot in 10 cities, expanded to 75 municipal corporations under SMILE-75, then 50 more cities added — now 80+ cities covered"
+          }
+        ]
+      },
+      "documents_required": [
+        "transgender_certificate_or_survey_identification",
+        "aadhaar",
+        "bank_account",
+        "enrollment_proof_for_scholarship"
+      ],
+      "prerequisites": [
+        "transgender_certificate_for_tg_subscheme",
+        "identification_by_implementing_agency_for_beggary_subscheme"
+      ],
+      "application_channel": "National Portal for Transgender Persons / implementing agencies / smile-b.dosje.gov.in",
+      "ambiguity_flags": [
+        "beggary_identification_subjective",
+        "expanded_from_10_pilot_cities_to_80_plus_cities_via_smile_75",
+        "scheme_period_2021_22_to_2025_26",
+        "state_level_anti_beggary_laws_vary"
+      ]
+    },
+    {
+      "id": "rsby",
+      "name": "Rashtriya Swasthya Bima Yojana",
+      "ministry": "Health and Family Welfare (originally Labour and Employment)",
+      "status": "merged_into_pmjay",
+      "status_note": "RSBY was subsumed into Ayushman Bharat PM-JAY on 23 Sep 2018. It no longer exists as a standalone programme. Existing RSBY smart card holders were automatically transitioned to PM-JAY with enhanced coverage (Rs 5 lakh vs Rs 30,000 under RSBY).",
+      "benefit": "[HISTORICAL] Rs 30,000 per family per year cashless hospitalization for BPL families via smart card. Now superseded by PM-JAY Rs 5 lakh cover.",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "bpl_listed",
+            "op": "eq",
+            "value": true,
+            "source": "rsby_guidelines_2008",
+            "confidence": "high",
+            "note": "BPL families with yellow ration card. Coverage: policyholder + spouse + up to 3 dependents"
+          },
+          {
+            "field": "registration_fee",
+            "op": "eq",
+            "value": 30,
+            "source": "rsby_guidelines_2008",
+            "confidence": "high",
+            "note": "Nominal Rs 30 registration fee per family per year"
+          }
+        ]
+      },
+      "documents_required": [
+        "bpl_ration_card",
+        "biometric_data_for_smart_card"
+      ],
+      "prerequisites": [
+        "bpl_listing"
+      ],
+      "application_channel": "[DISCONTINUED] Was through mobile enrollment camps. Now covered under PM-JAY.",
+      "ambiguity_flags": [
+        "fully_subsumed_into_pmjay",
+        "existing_smart_cards_still_valid_for_transition",
+        "no_new_enrollments"
+      ]
+    },
+    {
+      "id": "startup_india",
+      "name": "Startup India (Stand-Up/Startup initiative for DPIIT-registered startups)",
+      "ministry": "Commerce and Industry (DPIIT)",
+      "benefit": "Tax exemption (80-IAC: 3 consecutive years out of 10, Pvt Ltd and LLP only, not partnership firms), self-certification for 9 labour & 3 environmental laws, fast-track patent/trademark, Fund of Funds 2.0 (Rs 10,000 crore via SIDBI), easier public procurement norms, Seed Fund Scheme (up to Rs 50 lakh investment + up to Rs 20 lakh grant for proof of concept).",
+      "eligibility": {
+        "operator": "AND",
+        "conditions": [
+          {
+            "field": "entity_type",
+            "op": "includes",
+            "value": [
+              "private_limited",
+              "partnership_firm",
+              "llp"
+            ],
+            "source": "startup_india_notification_2019",
+            "confidence": "high",
+            "note": "Must be incorporated as private limited company or registered as partnership firm or LLP"
+          },
+          {
+            "field": "entity_age",
+            "op": "lte",
+            "value": 10,
+            "source": "startup_india_notification_2019",
+            "confidence": "high",
+            "note": "Entity must be within 10 years from date of incorporation/registration"
+          },
+          {
+            "field": "annual_turnover",
+            "op": "lte",
+            "value": 1000000000,
+            "source": "startup_india_notification_2019",
+            "confidence": "high",
+            "note": "Turnover must not exceed Rs 100 crore in any financial year since incorporation"
+          },
+          {
+            "field": "innovation_scalability",
+            "op": "eq",
+            "value": true,
+            "source": "startup_india_notification_2019",
+            "confidence": "medium",
+            "note": "Entity must work towards innovation/improvement of products/processes/services, or have a scalable business model with high potential of employment generation or wealth creation. Certification by DPIIT or INTER-Ministerial Board required for tax benefits"
+          },
+          {
+            "field": "entity_origin",
+            "op": "not_in",
+            "value": [
+              "split_or_reconstruction_of_existing_business"
+            ],
+            "source": "startup_india_notification_2019",
+            "confidence": "high"
+          }
+        ]
+      },
+      "documents_required": [
+        "certificate_of_incorporation",
+        "dpiit_recognition_certificate",
+        "pan",
+        "gst_registration",
+        "pitch_deck_or_business_plan"
+      ],
+      "prerequisites": [
+        "dpiit_recognition_on_startup_india_portal"
+      ],
+      "application_channel": "startupindia.gov.in / Startup India Hub",
+      "ambiguity_flags": [
+        "innovation_assessment_subjective",
+        "tax_benefit_requires_imb_certification_separately",
+        "seed_fund_depends_on_incubator_selection",
+        "fund_of_funds_indirect_via_aifc"
+      ]
+    },
+    {
+      "id": "pmay_plus",
+      "name": "PM Awas Yojana Urban 2.0 (PM Awas+)",
+      "ministry": "Housing and Urban Affairs",
+      "status": "active_as_pmay_urban_2_0",
+      "status_note": "PM Awas+ is an informal name. Official name is PMAY-Urban 2.0, approved by Cabinet 9 Aug 2024. Not a separate scheme — it IS PMAY-U 2.0 with updated criteria. See pmay_urban entry for full eligibility. Key changes: MIG income cap is Rs 6-9 lakh (old MIG-I 6-12L and MIG-II 12-18L categories eliminated), BLC/AHP Rs 2.5 lakh (EWS only), ISS replaces CLSS, scheme runs Sep 2024 to Aug 2029, special focus on safai karamcharis/street vendors/Vishwakarma artisans/anganwadi workers/construction workers.",
+      "benefit": "Same as PMAY-Urban 2.0. See pmay_urban entry. Four verticals: BLC up to Rs 2.5 lakh for EWS, AHP for EWS, ARH rental housing, ISS interest subsidy (max Rs 1.80 lakh in 5 annual installments).",
+      "eligibility": {
+        "operator": "REFERENCE",
+        "conditions": [
+          {
+            "field": "reference_scheme",
+            "op": "eq",
+            "value": "pmay_urban",
+            "note": "Same eligibility as pmay_urban entry. PMAY-U 2.0 IS PM Awas+. Income: EWS up to 3L, LIG 3-6L, MIG 6-9L. Must not own pucca house anywhere in India. Urban statutory town."
+          }
+        ]
+      },
+      "documents_required": [
+        "see_pmay_urban"
+      ],
+      "prerequisites": [
+        "see_pmay_urban"
+      ],
+      "application_channel": "pmaymis.gov.in / CSC / ULB",
+      "ambiguity_flags": [
+        "pmay_plus_is_pmay_u_2_0_not_separate",
+        "special_focus_groups_added_safai_karamcharis_street_vendors_vishwakarma"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kalam — Sarkari Yojana Eligibility</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.26.2/babel.min.js"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #F6F4F0;
+            --surface: #FFFFFF;
+            --surface-alt: #EEECE7;
+            --text: #1A1817;
+            --text-2: #5C5752;
+            --text-3: #8E8983;
+            --accent: #2D6A4F;
+            --accent-light: #D8F3DC;
+            --accent-mid: #74C69D;
+            --orange: #E07B3A;
+            --orange-light: #FFF0E5;
+            --yellow: #D4A72C;
+            --yellow-light: #FFF8E1;
+            --red: #C0392B;
+            --red-light: #FDEDEC;
+            --green: #27AE60;
+            --border: #E0DDD8;
+            --shadow: 0 1px 3px rgba(26, 24, 23, 0.06), 0 4px 12px rgba(26, 24, 23, 0.04);
+            --shadow-lg: 0 4px 16px rgba(26, 24, 23, 0.08), 0 12px 40px rgba(26, 24, 23, 0.06);
+            --radius: 14px;
+            --radius-sm: 8px;
+            --font: 'DM Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
+        }
+
+        html,
+        body,
+        #root {
+            height: 100%;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Skeleton shimmer */
+        @keyframes shimmer {
+            0% {
+                background-position: -400px 0;
+            }
+
+            100% {
+                background-position: 400px 0;
+            }
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, var(--surface-alt) 25%, #e8e5e0 37%, var(--surface-alt) 63%);
+            background-size: 800px 100%;
+            animation: shimmer 1.8s infinite ease-in-out;
+            border-radius: var(--radius-sm);
+        }
+
+        /* Smooth expand/collapse */
+        .expandable {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .expandable.open {
+            grid-template-rows: 1fr;
+        }
+
+        .expandable>div {
+            overflow: hidden;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 10px;
+        }
+
+        /* Chat bubble appear animation */
+        @keyframes bubbleIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px) scale(0.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .bubble-enter {
+            animation: bubbleIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Chip pulse on new data */
+        @keyframes chipPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(45, 106, 79, 0.25);
+            }
+
+            70% {
+                box-shadow: 0 0 0 6px rgba(45, 106, 79, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(45, 106, 79, 0);
+            }
+        }
+
+        .chip-new {
+            animation: chipPulse 0.6s ease-out;
+        }
+
+        /* Confidence bar fill */
+        @keyframes fillBar {
+            from {
+                width: 0;
+            }
+        }
+
+        .conf-bar-fill {
+            animation: fillBar 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        /* Bottom sheet overlay */
+        .sheet-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(26, 24, 23, 0.3);
+            z-index: 90;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .sheet-overlay.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useRef, useEffect, useCallback, useMemo } = React;
+
+        const API = "http://localhost:5000";
+
+        // ─── Field metadata for profile chips ───────────────────────────────────
+        const FIELD_META = {
+            age: { emoji: "🎂", label: "Umar" },
+            gender: { emoji: "👤", label: "Gender" },
+            state: { emoji: "📍", label: "State" },
+            caste_category: { emoji: "📋", label: "Category" },
+            occupation: { emoji: "💼", label: "Kaam" },
+            annual_income: { emoji: "💰", label: "Income" },
+            residence_type: { emoji: "🏠", label: "Area" },
+            land_ownership: { emoji: "🌾", label: "Zameen" },
+            land_area_hectares: { emoji: "📐", label: "Area (ha)" },
+            bank_account: { emoji: "🏦", label: "Bank A/c" },
+            aadhaar: { emoji: "🪪", label: "Aadhaar" },
+            bpl_listed: { emoji: "📄", label: "BPL" },
+            marital_status: { emoji: "💍", label: "Shaadi" },
+            family_size: { emoji: "👨‍👩‍👧‍👦", label: "Family" },
+            disability: { emoji: "♿", label: "Disability" },
+        };
+
+        const CORE_FIELDS = [
+            "age", "gender", "state", "caste_category", "occupation", "annual_income",
+            "residence_type", "land_ownership", "bank_account", "aadhaar", "bpl_listed",
+            "marital_status", "family_size", "disability"
+        ];
+
+        const GREETING = "Namaste! 🙏 Main Kalam hoon — aapko sarkari yojanaon ke baare mein help karta hoon. Apni situation batayein — Hindi, English, ya Hinglish mein, jo bhi aasaan lage.";
+
+        function formatValue(key, val) {
+            if (val === true) return "Haan ✓";
+            if (val === false) return "Nahi ✗";
+            if (key === "annual_income" && typeof val === "number") {
+                return val >= 100000 ? `₹${(val / 100000).toFixed(1)}L` : `₹${val.toLocaleString("en-IN")}`;
+            }
+            if (typeof val === "string") return val.charAt(0).toUpperCase() + val.slice(1).replace(/_/g, " ");
+            return String(val);
+        }
+
+
+        // ─── App ────────────────────────────────────────────────────────────────
+        function App() {
+            const [messages, setMessages] = useState([{ from: "kalam", text: GREETING }]);
+            const [input, setInput] = useState("");
+            const [profile, setProfile] = useState({});
+            const [results, setResults] = useState(null);
+            const [loading, setLoading] = useState(false);
+            const [matchLoading, setMatchLoading] = useState(false);
+            const [expanded, setExpanded] = useState({});
+            const [explains, setExplains] = useState({});
+            const [sidebarOpen, setSidebarOpen] = useState(false);
+            const [editingField, setEditingField] = useState(null);
+            const [editValue, setEditValue] = useState("");
+            const chatEndRef = useRef(null);
+            const inputRef = useRef(null);
+            const matchTriggered = useRef(false);
+
+            const filledCount = useMemo(() =>
+                Object.keys(profile).filter(k => profile[k] !== null && profile[k] !== undefined).length
+                , [profile]);
+
+            // Auto-scroll chat
+            useEffect(() => {
+                chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+            }, [messages]);
+
+            // Auto-trigger match when 5+ fields filled
+            useEffect(() => {
+                if (filledCount >= 5 && !matchTriggered.current) {
+                    matchTriggered.current = true;
+                    runMatch(profile);
+                }
+            }, [filledCount, profile]);
+
+            async function runMatch(prof) {
+                setMatchLoading(true);
+                try {
+                    const res = await fetch(`${API}/match`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ profile: prof }),
+                    });
+                    const data = await res.json();
+                    setResults(data.results);
+                } catch (e) {
+                    console.error("Match error:", e);
+                }
+                setMatchLoading(false);
+            }
+
+            async function handleSend() {
+                const text = input.trim();
+                if (!text || loading) return;
+
+                setInput("");
+                setMessages(prev => [...prev, { from: "user", text }]);
+                setLoading(true);
+
+                try {
+                    const res = await fetch(`${API}/parse`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ text, profile }),
+                    });
+                    const data = await res.json();
+
+                    if (data.error) {
+                        setMessages(prev => [...prev, { from: "kalam", text: `Oops: ${data.error}` }]);
+                        setLoading(false);
+                        return;
+                    }
+
+                    // Show contradictions
+                    if (data.contradictions && data.contradictions.length > 0) {
+                        for (const c of data.contradictions) {
+                            setMessages(prev => [...prev, {
+                                from: "contradiction",
+                                text: `Pehle aapne ${c.field} = "${c.old}" bataya tha, ab "${c.new}" — kaunsa sahi hai?`
+                            }]);
+                        }
+                    }
+
+                    // Build confirmation message
+                    const extracted = data.extracted || {};
+                    const keys = Object.keys(extracted);
+                    let reply = "";
+                    if (keys.length > 0) {
+                        const bits = keys.map(k => {
+                            const meta = FIELD_META[k];
+                            const label = meta ? meta.label : k;
+                            return `${label}: ${formatValue(k, extracted[k])}`;
+                        });
+                        reply = `Samajh gaya — ${bits.join(", ")}.`;
+                    } else {
+                        reply = "Hmm, ismein se kuch specific info nahi mil payi. Thoda aur detail dein?";
+                    }
+
+                    if (data.next_question) {
+                        reply += "\n\n" + data.next_question;
+                    }
+
+                    setMessages(prev => [...prev, { from: "kalam", text: reply }]);
+                    setProfile(data.profile);
+
+                    // Re-run match if we already triggered it before
+                    if (matchTriggered.current) {
+                        runMatch(data.profile);
+                    }
+
+                } catch (e) {
+                    setMessages(prev => [...prev, { from: "kalam", text: "Server se baat nahi ho pa rahi. Flask backend chal raha hai?" }]);
+                }
+                setLoading(false);
+                inputRef.current?.focus();
+            }
+
+            function handleKeyDown(e) {
+                if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); }
+            }
+
+            async function handleExplain(schemeId) {
+                if (explains[schemeId]) return;
+                try {
+                    const res = await fetch(`${API}/explain`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ profile, scheme_id: schemeId }),
+                    });
+                    const data = await res.json();
+                    setExplains(prev => ({ ...prev, [schemeId]: data }));
+                } catch (e) {
+                    console.error("Explain error:", e);
+                }
+            }
+
+            function toggleExpand(id) {
+                const opening = !expanded[id];
+                setExpanded(prev => ({ ...prev, [id]: opening }));
+                if (opening) handleExplain(id);
+            }
+
+            function handleReset() {
+                setMessages([{ from: "kalam", text: GREETING }]);
+                setProfile({});
+                setResults(null);
+                setExpanded({});
+                setExplains({});
+                setInput("");
+                matchTriggered.current = false;
+                setSidebarOpen(false);
+            }
+
+            function handleChipEdit(field) {
+                setEditingField(field);
+                setEditValue(profile[field] !== undefined && profile[field] !== null ? String(profile[field]) : "");
+            }
+
+            function commitEdit() {
+                if (!editingField) return;
+                let val = editValue.trim();
+                // Try parsing as number or boolean
+                if (val === "true" || val === "haan") val = true;
+                else if (val === "false" || val === "nahi") val = false;
+                else if (/^\d+$/.test(val)) val = parseInt(val);
+                else if (/^\d+\.\d+$/.test(val)) val = parseFloat(val);
+
+                const newProfile = { ...profile, [editingField]: val };
+                setProfile(newProfile);
+                setEditingField(null);
+                if (matchTriggered.current) runMatch(newProfile);
+            }
+
+            // ─── Categorize results ──────────────────────────────────
+            const qualify = results?.filter(r => r.match_level === "fully_qualifies") || [];
+            const almost = results?.filter(r => r.match_level === "almost_qualifies") || [];
+            const no = results?.filter(r => r.match_level === "does_not_qualify") || [];
+
+            // ─── Sidebar content (shared between desktop panel and mobile sheet) ──
+            function SidebarContent() {
+                return (
+                    <div style={{ padding: "20px", overflowY: "auto", height: "100%" }}>
+                        {/* Profile chips */}
+                        <div style={{ marginBottom: 24 }}>
+                            <div style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--text-3)", marginBottom: 10 }}>
+                                Profile
+                            </div>
+                            <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+                                {CORE_FIELDS.map(f => {
+                                    const meta = FIELD_META[f];
+                                    const val = profile[f];
+                                    const filled = val !== null && val !== undefined;
+                                    if (editingField === f) {
+                                        return (
+                                            <span key={f} style={{
+                                                display: "inline-flex", alignItems: "center", gap: 4,
+                                                padding: "4px 6px", borderRadius: 20,
+                                                background: "var(--accent-light)", border: "2px solid var(--accent)",
+                                                fontSize: 13
+                                            }}>
+                                                <span>{meta?.emoji}</span>
+                                                <input
+                                                    autoFocus
+                                                    value={editValue}
+                                                    onChange={e => setEditValue(e.target.value)}
+                                                    onKeyDown={e => { if (e.key === "Enter") commitEdit(); if (e.key === "Escape") setEditingField(null); }}
+                                                    onBlur={commitEdit}
+                                                    style={{
+                                                        border: "none", outline: "none", background: "transparent",
+                                                        fontFamily: "var(--font)", fontSize: 13, width: 70,
+                                                        color: "var(--text)"
+                                                    }}
+                                                />
+                                            </span>
+                                        );
+                                    }
+                                    return (
+                                        <span
+                                            key={f}
+                                            onClick={() => filled ? handleChipEdit(f) : null}
+                                            style={{
+                                                display: "inline-flex", alignItems: "center", gap: 4,
+                                                padding: "4px 10px", borderRadius: 20, fontSize: 13,
+                                                cursor: filled ? "pointer" : "default",
+                                                transition: "all 0.2s",
+                                                background: filled ? "var(--accent-light)" : "transparent",
+                                                border: filled ? "1.5px solid var(--accent-mid)" : "1.5px dashed var(--border)",
+                                                color: filled ? "var(--accent)" : "var(--text-3)",
+                                                fontWeight: filled ? 600 : 400,
+                                            }}
+                                            title={filled ? `Click to edit ${meta?.label}` : `${meta?.label}: not yet provided`}
+                                        >
+                                            <span style={{ fontSize: 14 }}>{meta?.emoji}</span>
+                                            <span>{meta?.label}</span>
+                                            {filled
+                                                ? <span style={{ fontWeight: 700 }}>{formatValue(f, val)}</span>
+                                                : <span>?</span>
+                                            }
+                                        </span>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Results */}
+                        {matchLoading && !results && (
+                            <div>
+                                <div className="skeleton" style={{ height: 18, width: 100, marginBottom: 12 }}></div>
+                                {[1, 2, 3].map(i => (
+                                    <div key={i} className="skeleton" style={{ height: 72, marginBottom: 10, borderRadius: "var(--radius)" }}></div>
+                                ))}
+                            </div>
+                        )}
+
+                        {results && (
+                            <div>
+                                <ResultSection title="Qualify ✅" items={qualify} color="var(--green)" profile={profile}
+                                    expanded={expanded} explains={explains} toggleExpand={toggleExpand} />
+                                <ResultSection title="Almost 🟡" items={almost} color="var(--orange)" profile={profile}
+                                    expanded={expanded} explains={explains} toggleExpand={toggleExpand} />
+                                <NoQualifySection items={no} />
+                            </div>
+                        )}
+
+                        {!results && !matchLoading && filledCount < 5 && (
+                            <div style={{
+                                textAlign: "center", padding: "32px 16px", color: "var(--text-3)", fontSize: 13,
+                                lineHeight: 1.6
+                            }}>
+                                <div style={{ fontSize: 32, marginBottom: 8 }}>📋</div>
+                                Chat mein apni details batayein.<br />
+                                {filledCount > 0
+                                    ? `${filledCount}/5 fields filled — ${5 - filledCount} aur chahiye results ke liye.`
+                                    : "5+ fields fill hone par schemes dikhenge."}
+                            </div>
+                        )}
+                    </div>
+                );
+            }
+
+            return (
+                <div style={{ display: "flex", height: "100vh", overflow: "hidden" }}>
+                    {/* ─── Main chat panel ─── */}
+                    <div style={{ flex: 1, display: "flex", flexDirection: "column", minWidth: 0 }}>
+                        {/* Header */}
+                        <header style={{
+                            display: "flex", alignItems: "center", justifyContent: "space-between",
+                            padding: "12px 20px", borderBottom: "1px solid var(--border)",
+                            background: "var(--surface)", zIndex: 10,
+                        }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                                <div style={{
+                                    width: 36, height: 36, borderRadius: 10,
+                                    background: "linear-gradient(135deg, var(--accent), #40916C)",
+                                    display: "flex", alignItems: "center", justifyContent: "center",
+                                    color: "#fff", fontSize: 18, fontWeight: 700,
+                                }}>क</div>
+                                <div>
+                                    <div style={{ fontWeight: 700, fontSize: 16, lineHeight: 1.2 }}>Kalam</div>
+                                    <div style={{ fontSize: 11, color: "var(--text-3)" }}>Sarkari Yojana Helper</div>
+                                </div>
+                            </div>
+                            <div style={{ display: "flex", gap: 8 }}>
+                                <button onClick={handleReset} style={{
+                                    padding: "7px 14px", borderRadius: 8, border: "1px solid var(--border)",
+                                    background: "var(--surface)", cursor: "pointer", fontSize: 13,
+                                    fontFamily: "var(--font)", color: "var(--text-2)", fontWeight: 500,
+                                    transition: "all 0.15s",
+                                }}
+                                    onMouseEnter={e => e.target.style.background = "var(--surface-alt)"}
+                                    onMouseLeave={e => e.target.style.background = "var(--surface)"}
+                                >Start Over</button>
+                                {/* Mobile sidebar toggle */}
+                                <button onClick={() => setSidebarOpen(true)} style={{
+                                    padding: "7px 12px", borderRadius: 8, border: "1px solid var(--border)",
+                                    background: filledCount > 0 ? "var(--accent-light)" : "var(--surface)",
+                                    cursor: "pointer", fontSize: 14,
+                                    display: "none", // shown via media query
+                                }} className="mobile-sidebar-btn">
+                                    📋 {filledCount > 0 && <span style={{
+                                        background: "var(--accent)", color: "#fff", borderRadius: 10,
+                                        fontSize: 11, padding: "1px 6px", marginLeft: 4, fontWeight: 700,
+                                    }}>{filledCount}</span>}
+                                </button>
+                            </div>
+                        </header>
+
+                        {/* Chat messages */}
+                        <div style={{
+                            flex: 1, overflowY: "auto", padding: "20px 16px",
+                            display: "flex", flexDirection: "column", gap: 8,
+                        }}>
+                            {messages.map((msg, i) => (
+                                <ChatBubble key={i} msg={msg} />
+                            ))}
+                            {loading && (
+                                <div style={{
+                                    display: "flex", alignItems: "flex-end", gap: 8, alignSelf: "flex-start",
+                                }} className="bubble-enter">
+                                    <div style={{
+                                        background: "var(--surface)", padding: "14px 18px",
+                                        borderRadius: "18px 18px 18px 4px", boxShadow: "var(--shadow)",
+                                        display: "flex", gap: 5,
+                                    }}>
+                                        <span className="skeleton" style={{ width: 8, height: 8, borderRadius: "50%", display: "inline-block" }}></span>
+                                        <span className="skeleton" style={{ width: 8, height: 8, borderRadius: "50%", display: "inline-block", animationDelay: "0.15s" }}></span>
+                                        <span className="skeleton" style={{ width: 8, height: 8, borderRadius: "50%", display: "inline-block", animationDelay: "0.3s" }}></span>
+                                    </div>
+                                </div>
+                            )}
+                            <div ref={chatEndRef} />
+                        </div>
+
+                        {/* Input bar */}
+                        <div style={{
+                            padding: "12px 16px 16px", borderTop: "1px solid var(--border)",
+                            background: "var(--surface)",
+                        }}>
+                            <div style={{
+                                display: "flex", gap: 8, alignItems: "flex-end",
+                                background: "var(--bg)", borderRadius: 16, padding: "6px 6px 6px 16px",
+                                border: "1.5px solid var(--border)", transition: "border-color 0.2s",
+                            }}>
+                                <textarea
+                                    ref={inputRef}
+                                    rows={1}
+                                    value={input}
+                                    onChange={e => {
+                                        setInput(e.target.value);
+                                        e.target.style.height = "auto";
+                                        e.target.style.height = Math.min(e.target.scrollHeight, 120) + "px";
+                                    }}
+                                    onKeyDown={handleKeyDown}
+                                    placeholder="Apni details batayein..."
+                                    style={{
+                                        flex: 1, border: "none", outline: "none", background: "transparent",
+                                        fontFamily: "var(--font)", fontSize: 15, resize: "none",
+                                        lineHeight: 1.5, padding: "8px 0", color: "var(--text)",
+                                        minHeight: 24, maxHeight: 120,
+                                    }}
+                                />
+                                <button
+                                    onClick={handleSend}
+                                    disabled={!input.trim() || loading}
+                                    style={{
+                                        width: 40, height: 40, borderRadius: 12, border: "none",
+                                        background: input.trim() ? "var(--accent)" : "var(--border)",
+                                        color: "#fff", cursor: input.trim() ? "pointer" : "default",
+                                        display: "flex", alignItems: "center", justifyContent: "center",
+                                        transition: "all 0.2s", flexShrink: 0, fontSize: 18,
+                                    }}
+                                >
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                                        <line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" />
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* ─── Desktop sidebar ─── */}
+                    <aside className="desktop-sidebar" style={{
+                        width: 360, borderLeft: "1px solid var(--border)", background: "var(--surface)",
+                        overflowY: "auto", flexShrink: 0,
+                    }}>
+                        <SidebarContent />
+                    </aside>
+
+                    {/* ─── Mobile bottom sheet ─── */}
+                    <div className={`sheet-overlay ${sidebarOpen ? "visible" : ""}`}
+                        onClick={() => setSidebarOpen(false)} />
+                    <div className="mobile-sheet" style={{
+                        position: "fixed", bottom: 0, left: 0, right: 0,
+                        maxHeight: "85vh", background: "var(--surface)",
+                        borderRadius: "20px 20px 0 0", boxShadow: "var(--shadow-lg)",
+                        zIndex: 100, overflowY: "auto",
+                        transform: sidebarOpen ? "translateY(0)" : "translateY(100%)",
+                        transition: "transform 0.35s cubic-bezier(0.4, 0, 0.2, 1)",
+                    }}>
+                        <div style={{
+                            display: "flex", justifyContent: "center", padding: "10px 0 4px",
+                            position: "sticky", top: 0, background: "var(--surface)",
+                            borderRadius: "20px 20px 0 0", zIndex: 2,
+                        }}>
+                            <div style={{ width: 36, height: 4, borderRadius: 2, background: "var(--border)" }} />
+                        </div>
+                        <SidebarContent />
+                    </div>
+
+                    {/* Responsive styles */}
+                    <style>{`
+        @media (max-width: 768px) {
+          .desktop-sidebar { display: none !important; }
+          .mobile-sidebar-btn { display: flex !important; }
+        }
+        @media (min-width: 769px) {
+          .mobile-sheet { display: none !important; }
+          .sheet-overlay { display: none !important; }
+        }
+      `}</style>
+                </div>
+            );
+        }
+
+
+        // ─── Chat Bubble ────────────────────────────────────────────────────────
+        function ChatBubble({ msg }) {
+            const isUser = msg.from === "user";
+            const isContradiction = msg.from === "contradiction";
+
+            const bubbleStyle = {
+                maxWidth: "85%",
+                padding: "12px 16px",
+                fontSize: 15,
+                lineHeight: 1.55,
+                whiteSpace: "pre-wrap",
+                wordBreak: "break-word",
+            };
+
+            if (isUser) {
+                return (
+                    <div style={{ display: "flex", justifyContent: "flex-end" }} className="bubble-enter">
+                        <div style={{
+                            ...bubbleStyle,
+                            background: "var(--accent)",
+                            color: "#fff",
+                            borderRadius: "18px 18px 4px 18px",
+                        }}>{msg.text}</div>
+                    </div>
+                );
+            }
+
+            if (isContradiction) {
+                return (
+                    <div style={{ display: "flex", justifyContent: "flex-start" }} className="bubble-enter">
+                        <div style={{
+                            ...bubbleStyle,
+                            background: "var(--orange-light)",
+                            color: "var(--orange)",
+                            borderRadius: "18px 18px 18px 4px",
+                            border: "1px solid rgba(224,123,58,0.25)",
+                            fontWeight: 500,
+                        }}>⚠️ {msg.text}</div>
+                    </div>
+                );
+            }
+
+            // Kalam message
+            return (
+                <div style={{ display: "flex", alignItems: "flex-end", gap: 8, alignSelf: "flex-start" }} className="bubble-enter">
+                    <div style={{
+                        width: 28, height: 28, borderRadius: 8, flexShrink: 0,
+                        background: "linear-gradient(135deg, var(--accent), #40916C)",
+                        display: "flex", alignItems: "center", justifyContent: "center",
+                        color: "#fff", fontSize: 13, fontWeight: 700,
+                    }}>क</div>
+                    <div style={{
+                        ...bubbleStyle,
+                        background: "var(--surface)",
+                        color: "var(--text)",
+                        borderRadius: "18px 18px 18px 4px",
+                        boxShadow: "var(--shadow)",
+                    }}>{msg.text}</div>
+                </div>
+            );
+        }
+
+
+        // ─── Result Section (Qualify / Almost) ───────────────────────────────────
+        function ResultSection({ title, items, color, profile, expanded, explains, toggleExpand }) {
+            if (items.length === 0) return null;
+            return (
+                <div style={{ marginBottom: 20 }}>
+                    <div style={{
+                        fontSize: 12, fontWeight: 700, textTransform: "uppercase",
+                        letterSpacing: "0.06em", color: "var(--text-3)", marginBottom: 8,
+                    }}>{title} ({items.length})</div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                        {items.map(r => (
+                            <SchemeCard key={r.scheme_id} result={r} color={color}
+                                isOpen={!!expanded[r.scheme_id]}
+                                explainData={explains[r.scheme_id]}
+                                onToggle={() => toggleExpand(r.scheme_id)}
+                                profile={profile}
+                            />
+                        ))}
+                    </div>
+                </div>
+            );
+        }
+
+
+        // ─── Scheme Card ────────────────────────────────────────────────────────
+        function SchemeCard({ result, color, isOpen, explainData, onToggle, profile }) {
+            const confPct = Math.round(result.confidence_score * 100);
+            const barColor = confPct >= 70 ? "var(--green)" : confPct >= 40 ? "var(--orange)" : "var(--red)";
+
+            return (
+                <div style={{
+                    background: "var(--surface)", borderRadius: "var(--radius)",
+                    border: "1px solid var(--border)", overflow: "hidden",
+                    transition: "box-shadow 0.2s",
+                    boxShadow: isOpen ? "var(--shadow-lg)" : "var(--shadow)",
+                }}>
+                    {/* Card header — always visible */}
+                    <button onClick={onToggle} style={{
+                        width: "100%", padding: "12px 14px", border: "none", background: "transparent",
+                        cursor: "pointer", textAlign: "left", fontFamily: "var(--font)",
+                        display: "flex", flexDirection: "column", gap: 6,
+                    }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
+                            <div style={{ fontWeight: 600, fontSize: 13, color: "var(--text)", lineHeight: 1.3, flex: 1, marginRight: 8 }}>
+                                {result.scheme_name}
+                            </div>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)"
+                                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                                style={{ flexShrink: 0, transition: "transform 0.3s", transform: isOpen ? "rotate(180deg)" : "rotate(0)" }}>
+                                <polyline points="6 9 12 15 18 9" />
+                            </svg>
+                        </div>
+                        {/* Confidence bar */}
+                        <div style={{ display: "flex", alignItems: "center", gap: 8, width: "100%" }}>
+                            <div style={{
+                                flex: 1, height: 6, borderRadius: 3,
+                                background: "var(--surface-alt)", overflow: "hidden",
+                            }}>
+                                <div className="conf-bar-fill" style={{
+                                    height: "100%", borderRadius: 3,
+                                    background: barColor, width: `${confPct}%`,
+                                }} />
+                            </div>
+                            <span style={{ fontSize: 11, fontWeight: 700, color: barColor, minWidth: 32, textAlign: "right" }}>
+                                {confPct}%
+                            </span>
+                        </div>
+                    </button>
+
+                    {/* Expandable detail */}
+                    <div className={`expandable ${isOpen ? "open" : ""}`}>
+                        <div>
+                            <div style={{ padding: "0 14px 14px", borderTop: "1px solid var(--border)" }}>
+                                {!explainData ? (
+                                    <div style={{ paddingTop: 12 }}>
+                                        {[1, 2, 3].map(i => (
+                                            <div key={i} className="skeleton" style={{ height: 14, marginBottom: 8, width: `${90 - i * 15}%` }} />
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <ExplainDetail data={explainData} result={result} profile={profile} />
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+
+        // ─── Explain Detail (inside expanded card) ──────────────────────────────
+        function ExplainDetail({ data, result, profile }) {
+            const rules = data.result?.rules_evaluated || [];
+
+            return (
+                <div style={{ paddingTop: 12, fontSize: 13 }}>
+                    {/* Rule-by-rule */}
+                    <div style={{ marginBottom: 12 }}>
+                        <div style={{ fontWeight: 700, fontSize: 11, textTransform: "uppercase", color: "var(--text-3)", marginBottom: 6, letterSpacing: "0.05em" }}>
+                            Rules
+                        </div>
+                        {rules.map((r, i) => {
+                            const icon = r.passed ? "✅" : r.confidence === "unknown" ? "❓" : "❌";
+                            return (
+                                <div key={i} style={{
+                                    display: "flex", gap: 6, alignItems: "flex-start",
+                                    padding: "5px 0", borderBottom: i < rules.length - 1 ? "1px solid var(--surface-alt)" : "none",
+                                }}>
+                                    <span style={{ fontSize: 13, flexShrink: 0, marginTop: 1 }}>{icon}</span>
+                                    <div style={{ flex: 1, lineHeight: 1.4 }}>
+                                        <span style={{ fontWeight: 600, color: "var(--text)" }}>{r.rule_field}</span>
+                                        <div style={{ color: "var(--text-2)", fontSize: 12, marginTop: 1 }}>{r.reason}</div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    {/* Gaps */}
+                    {result.gaps?.length > 0 && (
+                        <div style={{ marginBottom: 12 }}>
+                            <div style={{ fontWeight: 700, fontSize: 11, textTransform: "uppercase", color: "var(--text-3)", marginBottom: 4, letterSpacing: "0.05em" }}>Gaps</div>
+                            {result.gaps.map((g, i) => (
+                                <div key={i} style={{ fontSize: 12, color: "var(--red)", padding: "3px 0", lineHeight: 1.4 }}>• {g}</div>
+                            ))}
+                        </div>
+                    )}
+
+                    {/* Ambiguity warnings */}
+                    {result.ambiguity_warnings?.length > 0 && (
+                        <div style={{
+                            background: "var(--yellow-light)", border: "1px solid rgba(212,167,44,0.3)",
+                            borderRadius: "var(--radius-sm)", padding: "8px 10px", marginBottom: 12,
+                        }}>
+                            <div style={{ fontWeight: 700, fontSize: 11, color: "var(--yellow)", marginBottom: 4 }}>⚠ AMBIGUITY</div>
+                            {result.ambiguity_warnings.map((w, i) => (
+                                <div key={i} style={{ fontSize: 12, color: "var(--text-2)", lineHeight: 1.4 }}>{w}</div>
+                            ))}
+                        </div>
+                    )}
+
+                    {/* Documents needed */}
+                    {result.documents_needed?.length > 0 && (
+                        <div style={{ marginBottom: 12 }}>
+                            <div style={{ fontWeight: 700, fontSize: 11, textTransform: "uppercase", color: "var(--text-3)", marginBottom: 4, letterSpacing: "0.05em" }}>
+                                Documents Needed
+                            </div>
+                            {result.documents_needed.map((d, i) => (
+                                <label key={i} style={{
+                                    display: "flex", alignItems: "center", gap: 6,
+                                    fontSize: 12, padding: "3px 0", color: "var(--text-2)", cursor: "pointer",
+                                }}>
+                                    <input type="checkbox" style={{ accentColor: "var(--accent)" }} />
+                                    <span>{d.replace(/_/g, " ").replace(/\b\w/g, c => c.toUpperCase())}</span>
+                                </label>
+                            ))}
+                        </div>
+                    )}
+
+                    {/* Prerequisites */}
+                    {result.prerequisites?.length > 0 && (
+                        <div>
+                            <div style={{ fontWeight: 700, fontSize: 11, textTransform: "uppercase", color: "var(--text-3)", marginBottom: 4, letterSpacing: "0.05em" }}>
+                                Prerequisites
+                            </div>
+                            {result.prerequisites.map((p, i) => (
+                                <div key={i} style={{
+                                    display: "flex", gap: 6, fontSize: 12, padding: "3px 0",
+                                    color: "var(--text-2)", lineHeight: 1.4,
+                                }}>
+                                    <span style={{
+                                        width: 20, height: 20, borderRadius: "50%", flexShrink: 0,
+                                        background: "var(--accent-light)", color: "var(--accent)",
+                                        display: "flex", alignItems: "center", justifyContent: "center",
+                                        fontSize: 10, fontWeight: 700,
+                                    }}>{i + 1}</span>
+                                    <span>{p}</span>
+                                </div>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+
+        // ─── No Qualify Section (collapsed by default) ──────────────────────────
+        function NoQualifySection({ items }) {
+            const [open, setOpen] = useState(false);
+            if (items.length === 0) return null;
+            return (
+                <div style={{ marginBottom: 20 }}>
+                    <button onClick={() => setOpen(!open)} style={{
+                        display: "flex", alignItems: "center", gap: 6, width: "100%",
+                        background: "none", border: "none", cursor: "pointer",
+                        fontFamily: "var(--font)", padding: "4px 0", marginBottom: 6,
+                    }}>
+                        <span style={{
+                            fontSize: 12, fontWeight: 700, textTransform: "uppercase",
+                            letterSpacing: "0.06em", color: "var(--text-3)",
+                        }}>Don't Qualify ❌ ({items.length})</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)"
+                            strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+                            style={{ transition: "transform 0.3s", transform: open ? "rotate(180deg)" : "rotate(0)" }}>
+                            <polyline points="6 9 12 15 18 9" />
+                        </svg>
+                    </button>
+                    <div className={`expandable ${open ? "open" : ""}`}>
+                        <div>
+                            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+                                {items.map(r => (
+                                    <div key={r.scheme_id} style={{
+                                        padding: "8px 12px", borderRadius: "var(--radius-sm)",
+                                        background: "var(--surface-alt)", fontSize: 13, color: "var(--text-3)",
+                                    }}>{r.scheme_name}</div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+
+        ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+</body>
+
+</html>

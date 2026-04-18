@@ -1,0 +1,399 @@
+{
+  "meta": {
+    "version": "1.0",
+    "last_updated": "2026-04-09",
+    "total_cases": 10,
+    "notes": "Each case tests a specific ambiguity, edge condition, or matcher bug. expected_passes and expected_failures use scheme IDs from schemes.json. expected_ambiguity flags cases where the engine should surface warnings rather than confident answers."
+  },
+  "edge_cases": [
+    {
+      "id": 1,
+      "label": "Remarried widow",
+      "profile": {
+        "age": 45,
+        "gender": "female",
+        "marital_status": "remarried",
+        "state": "UP",
+        "caste_category": "obc",
+        "annual_income": 50000,
+        "land_ownership": false,
+        "occupation": "homemaker",
+        "family_size": 6,
+        "bank_account": true,
+        "aadhaar": true,
+        "residence_type": "rural",
+        "bpl_listed": true
+      },
+      "challenge": "Widow pension (NSAP-IGNWPS) requires currently widowed status. Remarriage disqualifies. But other BPL/rural schemes still apply. Matcher must not assume 'female + previously_widowed = widow pension eligible'.",
+      "expected_passes": [
+        "mgnrega",
+        "pmjay",
+        "pm_ujjwala",
+        "pmjjby",
+        "pmsby"
+      ],
+      "expected_failures": [
+        "pm_kisan",
+        "sukanya_samriddhi"
+      ],
+      "expected_ambiguity": [
+        "nsap_widow_pension_remarriage_disqualifies"
+      ],
+      "tests_bug": null
+    },
+    {
+      "id": 2,
+      "label": "Tenant farmer (no land)",
+      "profile": {
+        "age": 40,
+        "gender": "male",
+        "state": "Bihar",
+        "caste_category": "sc",
+        "annual_income": 60000,
+        "land_ownership": false,
+        "occupation": "farmer",
+        "family_size": 4,
+        "bank_account": true,
+        "aadhaar": true,
+        "residence_type": "rural",
+        "bpl_listed": true
+      },
+      "challenge": "PM Kisan needs land ownership — tenant excluded federally but Bihar has some inclusion. PMFBY explicitly includes tenant farmers. Engine must flag ambiguity, not give confident rejection for PM Kisan.",
+      "expected_passes": [
+        "mgnrega",
+        "pmjay",
+        "pmfby",
+        "pm_sym",
+        "pmjjby",
+        "pmsby"
+      ],
+      "expected_failures": [
+        "pm_kisan"
+      ],
+      "expected_ambiguity": [
+        "pm_kisan_state_variation_tenant_farmer",
+        "pmfby_tenant_document_requirements"
+      ],
+      "tests_bug": null
+    },
+    {
+      "id": 3,
+      "label": "No bank account — ST woman daily wage Jharkhand",
+      "profile": {
+        "age": 28,
+        "gender": "female",
+        "state": "Jharkhand",
+        "caste_category": "st",
+        "annual_income": 30000,
+        "land_ownership": false,
+        "occupation": "daily_wage",
+        "family_size": 3,
+        "bank_account": false,
+        "aadhaar": true,
+        "residence_type": "rural",
+        "bpl_listed": true,
+        "existing_lpg_connection": false
+      },
+      "challenge": "Most DBT schemes need bank account. PM Kisan, PM-SYM, PMMVY all require it. Engine should suggest Jan Dhan as prerequisite before other schemes. Ujjwala also needs bank account for subsidy. MGNREGA can work with job card even without bank (payments via post office). Tests prerequisite_suggestions logic.",
+      "expected_passes": [
+        "mgnrega",
+        "pmjay",
+        "pmay_gramin"
+      ],
+      "expected_failures": [
+        "pm_kisan"
+      ],
+      "expected_ambiguity": [
+        "bank_account_prerequisite_for_most_dbt_schemes"
+      ],
+      "prerequisite_expected": "pm_jan_dhan",
+      "tests_bug": "bank_account=false should trigger Jan Dhan prerequisite suggestion"
+    },
+    {
+      "id": 4,
+      "label": "Urban migrant worker — Bihar native in Maharashtra",
+      "profile": {
+        "age": 35,
+        "gender": "male",
+        "state": "Maharashtra",
+        "home_state": "Bihar",
+        "caste_category": "obc",
+        "annual_income": 100000,
+        "land_ownership": false,
+        "occupation": "construction_worker",
+        "family_size": 5,
+        "bank_account": true,
+        "aadhaar": true,
+        "residence_type": "urban",
+        "bpl_listed": false,
+        "willingness_unskilled_manual": true
+      },
+      "challenge": "Lives urban — MGNREGA is rural-only, fails. Construction worker = unorganized worker, qualifies for PM-SYM (income 100K < 180K limit). DAY-NULM applies for urban poor. Which state's BPL list — Maharashtra (current) or Bihar (domicile)? PMAY-Urban possible if income <9L and no pucca house. Migrant self-declaration may help for Ujjwala if wife applies. MGNREGA shows as PARTIAL (1 condition fails: rural-only) which is useful for user awareness.",
+      "expected_passes": [
+        "pm_sym",
+        "pmjjby",
+        "pmsby",
+        "atal_pension",
+        "mgnrega"
+      ],
+      "expected_failures": [
+        "pmay_gramin",
+        "pm_kisan"
+      ],
+      "expected_ambiguity": [
+        "state_of_residence_vs_domicile_for_bpl",
+        "urban_poor_definition_varies",
+        "mgnrega_rural_only_but_close_match",
+        "day_nulm_discontinued_sep_2024_replaced_by_djay_s"
+      ],
+      "tests_bug": "occupation 'construction_worker' must match 'unorganized_worker' via alias expansion"
+    },
+    {
+      "id": 5,
+      "label": "Senior retired farmer — 72, Rajasthan, 0.5ha",
+      "profile": {
+        "age": 72,
+        "gender": "male",
+        "state": "Rajasthan",
+        "caste_category": "general",
+        "annual_income": 40000,
+        "land_ownership": true,
+        "land_area_hectares": 0.5,
+        "occupation": "retired_farmer",
+        "family_size": 2,
+        "bank_account": true,
+        "aadhaar": true,
+        "residence_type": "rural",
+        "bpl_listed": true
+      },
+      "challenge": "occupation='retired_farmer' — old matcher does exact match against ['farmer'] and FAILS. Fixed matcher should substring-match 'farmer' within 'retired_farmer'. Age 72 >= 70 qualifies for PMJAY senior citizen expansion regardless of SECC. Also eligible for NSAP old-age pension (60+, BPL). PM Kisan has no age ceiling. PMJJBY age ceiling is 50 — shows PARTIAL (3/4 conditions pass). Atal Pension age ceiling 40 — shows PARTIAL (2/4 pass + unknowns).",
+      "expected_passes": [
+        "pm_kisan",
+        "pmjay",
+        "nsap_ignoaps",
+        "pmfby",
+        "pmsby",
+        "mgnrega",
+        "pmjjby",
+        "atal_pension"
+      ],
+      "expected_failures": [
+        "pm_sym",
+        "pm_mudra"
+      ],
+      "expected_ambiguity": [
+        "retired_farmer_still_cultivating_question",
+        "pmjjby_age_72_exceeds_joining_50",
+        "atal_pension_age_72_exceeds_joining_40"
+      ],
+      "tests_bug": "occupation='retired_farmer' must match includes=['farmer'] via substring — critical matcher bug"
+    },
+    {
+      "id": 6,
+      "label": "Transgender person — 25, TN, urban self-employed",
+      "profile": {
+        "age": 25,
+        "gender": "transgender",
+        "state": "Tamil Nadu",
+        "caste_category": "obc",
+        "annual_income": 20000,
+        "land_ownership": false,
+        "occupation": "tailor",
+        "family_size": 1,
+        "bank_account": true,
+        "aadhaar": true,
+        "residence_type": "urban",
+        "bpl_listed": true,
+        "scholarship_other_source": false,
+        "statutory_social_security": false
+      },
+      "challenge": "gender='transgender' fails binary gender checks (pm_ujjwala wants 'female', sukanya wants 'female'). SMILE scheme's transgender sub-scheme should surface — uses OR at top level with nested AND. Also: 'tailor' is one of PM Vishwakarma's 18 trades. PM-SYM eligible (age 18-40, income <=15K/month, unorganized). Tests OR-operator handling and non-binary gender routing. PM Ujjwala shows PARTIAL (gender fails but other conditions pass/unknown).",
+      "expected_passes": [
+        "smile",
+        "pm_vishwakarma",
+        "pm_sym",
+        "pmjay",
+        "pmjjby",
+        "pmsby",
+        "atal_pension",
+        "pm_ujjwala"
+      ],
+      "expected_failures": [
+        "sukanya_samriddhi",
+        "pm_kisan"
+      ],
+      "expected_ambiguity": [
+        "transgender_certificate_required_for_smile",
+        "traditional_trade_verification_tailor",
+        "pm_ujjwala_gender_mismatch_but_close",
+        "day_nulm_discontinued_sep_2024_replaced_by_djay_s"
+      ],
+      "tests_bug": "OR operator at top level of SMILE scheme; nested AND within OR branch"
+    },
+    {
+      "id": 7,
+      "label": "Joint family land dispute — Haryana, 4ha joint",
+      "profile": {
+        "age": 50,
+        "gender": "male",
+        "state": "Haryana",
+        "caste_category": "general",
+        "annual_income": 200000,
+        "land_ownership": true,
+        "land_area_hectares": 4.0,
+        "occupation": "farmer",
+        "family_size": 8,
+        "bank_account": true,
+        "aadhaar": true,
+        "residence_type": "rural",
+        "bpl_listed": false
+      },
+      "challenge": "4ha joint family land with 3 brothers → per-family share ~1.3ha (small farmer). PM Kisan allows all landowners regardless of size since 2019. But income Rs 2L — is he an income tax payer? Under old regime (income <2.5L basic exemption), no. Engine can't determine family_category without asking. PMJAY fails (not BPL, not 70+). PMFBY eligible if notified crop. Tests family_category as unknown field.",
+      "expected_passes": [
+        "pm_kisan",
+        "mgnrega",
+        "pmjjby",
+        "pmsby"
+      ],
+      "expected_failures": [
+        "pmjay",
+        "pmay_gramin",
+        "pm_sym",
+        "nsap_ignoaps"
+      ],
+      "expected_ambiguity": [
+        "joint_family_land_per_capita_share",
+        "income_tax_payer_status_unknown",
+        "family_category_unknown"
+      ],
+      "tests_bug": "family_category=None should produce 'unknown' confidence, not auto-pass not_in check"
+    },
+    {
+      "id": 8,
+      "label": "Single mother informal sector — separated, SC, MP",
+      "profile": {
+        "age": 32,
+        "gender": "female",
+        "state": "MP",
+        "caste_category": "sc",
+        "annual_income": 45000,
+        "land_ownership": false,
+        "occupation": "domestic_worker",
+        "family_size": 3,
+        "bank_account": true,
+        "aadhaar": true,
+        "residence_type": "urban",
+        "bpl_listed": true,
+        "marital_status": "separated",
+        "existing_lpg_connection": false,
+        "statutory_social_security": false
+      },
+      "challenge": "separated ≠ divorced ≠ widowed for scheme purposes. Not eligible for widow pension. Domestic worker = unorganized worker → PM-SYM eligible (age 32, income 45K < 180K). As SC woman, Stand-Up India eligible for greenfield enterprise. PMJAY via SECC listing. Ujjwala: female + BPL + no LPG. DAY-NULM: urban poor. PMMVY: if pregnant (unknown here). Tests occupation alias 'domestic_worker' → 'unorganized_worker'.",
+      "expected_passes": [
+        "pmjay",
+        "pm_sym",
+        "pm_ujjwala",
+        "pmjjby",
+        "pmsby",
+        "atal_pension"
+      ],
+      "expected_failures": [
+        "pm_kisan",
+        "mgnrega",
+        "pmay_gramin"
+      ],
+      "expected_ambiguity": [
+        "separated_vs_divorced_vs_widowed",
+        "pregnancy_status_unknown_for_pmmvy",
+        "stand_up_india_needs_enterprise_plan",
+        "day_nulm_discontinued_sep_2024_replaced_by_djay_s"
+      ],
+      "tests_bug": "occupation='domestic_worker' must alias-match 'unorganized_worker' for PM-SYM"
+    },
+    {
+      "id": 9,
+      "label": "NRI recently returned — Kerala, zero current income",
+      "profile": {
+        "age": 55,
+        "gender": "male",
+        "state": "Kerala",
+        "caste_category": "general",
+        "annual_income": 0,
+        "land_ownership": true,
+        "land_area_hectares": 0.3,
+        "occupation": "farmer",
+        "family_size": 4,
+        "bank_account": true,
+        "aadhaar": true,
+        "residence_type": "rural",
+        "bpl_listed": false,
+        "residency": "resident_indian"
+      },
+      "challenge": "Zero current income but was earning 20L abroad. Now resident Indian again. PM Kisan: owns land + farmer + not income tax payer (currently) = eligible? But was he an IT payer before? APY: age 55 > 40, fails age gate — shows PARTIAL (2 pass, 1 fail, 1 unknown). Sukanya: has daughters? Unknown. Income 0 passes all income <=X checks — engine must flag this as suspicious. PMJAY: not BPL, not 70+, fails. Tests income=0 edge case and residency field.",
+      "expected_passes": [
+        "pm_kisan",
+        "mgnrega",
+        "pmfby",
+        "pmjjby",
+        "pmsby",
+        "atal_pension"
+      ],
+      "expected_failures": [
+        "pmjay",
+        "nsap_ignoaps",
+        "pmay_gramin"
+      ],
+      "expected_ambiguity": [
+        "income_zero_suspicious_may_be_nri_returned",
+        "income_tax_payer_history_unknown",
+        "pmjjby_age_55_exceeds_joining_50",
+        "atal_pension_age_55_exceeds_joining_40",
+        "pm_sym_age_55_exceeds_joining_40"
+      ],
+      "tests_bug": "income=0 passes lte checks mechanically but should flag ambiguity; age 55 > 50 for PMJJBY joining; farmer now matches unorganized_worker alias"
+    },
+    {
+      "id": 10,
+      "label": "Disabled minor — 12, ST, Odisha, 60% disability",
+      "profile": {
+        "age": 12,
+        "gender": "female",
+        "state": "Odisha",
+        "caste_category": "st",
+        "annual_income": 35000,
+        "land_ownership": false,
+        "occupation": "student",
+        "family_size": 5,
+        "bank_account": false,
+        "aadhaar": true,
+        "residence_type": "rural",
+        "bpl_listed": true,
+        "disability": true,
+        "disability_percentage": 60,
+        "school_type": "government_school"
+      },
+      "challenge": "Minor (age 12) can't apply directly — needs guardian routing. Sukanya Samriddhi: girl + age <=10 FAILS (age 12). PM POSHAN: age 5-14 in govt school = PASS (automatic, no application). PMJAY: BPL listed = eligible (covers whole family). PM Jan Dhan: age >=10 = can open account with guardian. Disability 60% >= 40% qualifies for PMMVY disability route (but she's not pregnant — irrelevant). NSAP disability pension needs age >=18 — fails. Tests: minor age gates, school_type field, bank_account=false prerequisite.",
+      "expected_passes": [
+        "pm_poshan",
+        "pmjay",
+        "pm_jan_dhan"
+      ],
+      "expected_failures": [
+        "sukanya_samriddhi",
+        "mgnrega",
+        "pm_kisan",
+        "pmjjby",
+        "pmsby",
+        "atal_pension",
+        "pm_sym",
+        "nsap_ignoaps"
+      ],
+      "expected_ambiguity": [
+        "minor_needs_guardian_for_application",
+        "disability_pension_age_gate_18"
+      ],
+      "prerequisite_expected": "pm_jan_dhan",
+      "tests_bug": "age=12 > 10 fails sukanya lte 10; school_type='government_school' in includes list; bank_account=false triggers Jan Dhan suggestion"
+    }
+  ]
+}
